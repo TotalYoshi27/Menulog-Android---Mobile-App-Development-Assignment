@@ -2,14 +2,16 @@ package com.example.assignment1;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
-import androidx.appcompat.app.AlertDialog;
 
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.database.Cursor;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
 import android.os.Bundle;
+import android.util.TypedValue;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
@@ -22,6 +24,7 @@ import android.view.View;
 import android.widget.ImageView;
 import android.widget.ScrollView;
 
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -29,6 +32,8 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 
 import com.bumptech.glide.Glide;
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 
 public class CustomerOrderScreen extends AppCompatActivity {
 
@@ -45,6 +50,10 @@ public class CustomerOrderScreen extends AppCompatActivity {
     // The customer's cart, keyed by dish ID.
     private final Map<String, CartItem> cart =
             new LinkedHashMap<>();
+
+    // Quantity labels on the menu cards, keyed by dish ID, so the order summary can keep them up to date.
+    private final Map<String, TextView> quantityLabels =
+            new HashMap<>();
 
     private double orderTotal = 0.0; // price items
     private int totalItems = 0; // total items
@@ -460,6 +469,7 @@ public class CustomerOrderScreen extends AppCompatActivity {
 
         TextView quantityText = new TextView(this);
         quantityText.setText("Quantity: 0");
+        quantityLabels.put(dishID, quantityText); // so the order summary can update it
         quantityText.setTextSize(13);
         quantityText.setTextColor(Color.rgb(75, 75, 75));
 
@@ -608,7 +618,7 @@ public class CustomerOrderScreen extends AppCompatActivity {
         );
     }
 
-    // Display the selected items before confirmation
+    // Display the order summary as a bottom sheet before confirmation
     private void reviewOrder() {
 
         // warn the user and stop if the cart is empty
@@ -621,179 +631,471 @@ public class CustomerOrderScreen extends AppCompatActivity {
             return;
         }
 
-        // create the order summary container
-        LinearLayout orderLayout = new LinearLayout(this);
-        orderLayout.setOrientation(LinearLayout.VERTICAL);
-        orderLayout.setPadding(20, 10, 20, 10);
+        // make sure the totals are up to date before they are shown
+        updateCartSummary();
 
-        // allow scrolling when multiple dishes are selected
-        ScrollView scrollView = new ScrollView(this);
-        scrollView.addView(orderLayout);
+        // the sheet that slides up from the bottom of the screen
+        BottomSheetDialog sheet = new BottomSheetDialog(this);
 
-        // build one block (image, name, restaurant, quantity, subtotal) for each cart item
+        // main layout of the sheet, with rounded top corners
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(dpToPx(20), dpToPx(12), dpToPx(20), dpToPx(20));
+
+        GradientDrawable sheetBackground = new GradientDrawable();
+        sheetBackground.setColor(Color.WHITE);
+        float topCorner = dpToPx(24);
+        sheetBackground.setCornerRadii(new float[]{
+                topCorner, topCorner, topCorner, topCorner, 0, 0, 0, 0
+        });
+        root.setBackground(sheetBackground);
+
+        // small grey handle at the top so it looks like a draggable sheet
+        View handle = new View(this);
+        LinearLayout.LayoutParams handleParams =
+                new LinearLayout.LayoutParams(dpToPx(40), dpToPx(4));
+        handleParams.gravity = Gravity.CENTER_HORIZONTAL;
+        handleParams.setMargins(0, 0, 0, dpToPx(16));
+        handle.setLayoutParams(handleParams);
+        handle.setBackground(makeRoundedFill(Color.rgb(210, 210, 215), 2));
+
+        root.addView(handle);
+
+        // title
+        TextView titleText = new TextView(this);
+        titleText.setText("Order summary");
+        titleText.setTextSize(22);
+        titleText.setTextColor(Color.rgb(32, 36, 58));
+        titleText.setTypeface(null, Typeface.BOLD);
+
+        root.addView(titleText);
+
+        // number of items in the order
+        TextView itemCountText = new TextView(this);
+        itemCountText.setTextSize(13);
+        itemCountText.setTextColor(Color.rgb(130, 130, 130));
+        itemCountText.setPadding(0, dpToPx(2), 0, dpToPx(8));
+
+        root.addView(itemCountText);
+
+        // list of dishes, inside a scroll view that stops growing at about half the screen height
+        LinearLayout itemsLayout = new LinearLayout(this);
+        itemsLayout.setOrientation(LinearLayout.VERTICAL);
+
+        ScrollView scrollView = new ScrollView(this) {
+            @Override
+            protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+                int maxHeight = (int) (getResources().getDisplayMetrics().heightPixels * 0.5);
+                super.onMeasure(
+                        widthMeasureSpec,
+                        MeasureSpec.makeMeasureSpec(maxHeight, MeasureSpec.AT_MOST)
+                );
+            }
+        };
+        scrollView.setVerticalScrollBarEnabled(false);
+        scrollView.addView(itemsLayout);
+
+        root.addView(scrollView);
+
+        // price labels and the order button, refreshed whenever a quantity changes
+        TextView subtotalValue = new TextView(this);
+        TextView totalValue = new TextView(this);
+        Button placeOrderButton = new Button(this);
+
+        Runnable refreshTotals = () -> {
+            String totalAsText = String.format(Locale.getDefault(), "$%.2f", orderTotal);
+
+            itemCountText.setText(totalItems + (totalItems == 1 ? " item" : " items"));
+            subtotalValue.setText(totalAsText);
+            totalValue.setText(totalAsText);
+            placeOrderButton.setText("Place order \u2022 " + totalAsText);
+        };
+
+        // build one row (picture, details, quantity controls) for each cart item
         for (CartItem item : cart.values()) {
-
-            LinearLayout dishLayout = new LinearLayout(this);
-            dishLayout.setOrientation(LinearLayout.VERTICAL);
-            dishLayout.setPadding(0, 12, 0, 16);
-
-            // display only the food/dish image, using the placeholder icon if it cannot be loaded
-            ImageView dishImage = new ImageView(this);
-
-            LinearLayout.LayoutParams imageParams =
-                    new LinearLayout.LayoutParams(
-                            dpToPx(120),
-                            dpToPx(120)
-                    );
-
-            imageParams.setMargins(0, 0, 0, 10);
-
-            dishImage.setLayoutParams(imageParams);
-            dishImage.setScaleType(ImageView.ScaleType.FIT_CENTER);
-
-            // load the dish image in the order review
-            Glide.with(this)
-                    .load(item.dishImageUri)
-                    .placeholder(android.R.drawable.ic_menu_gallery)
-                    .error(android.R.drawable.ic_menu_gallery)
-                    .fallback(android.R.drawable.ic_menu_gallery)
-                    .centerCrop()
-                    .into(dishImage);
-
-            dishLayout.addView(dishImage);
-
-            // Dish name
-            TextView nameText = new TextView(this);
-            nameText.setText(item.dishName);
-            nameText.setTextSize(18);
-            nameText.setTypeface(null, Typeface.BOLD);
-
-            dishLayout.addView(nameText);
-
-            // Restaurant name
-            TextView restaurantText = new TextView(this);
-            restaurantText.setText(
-                    "Restaurant: " + item.restaurantName
-            );
-            restaurantText.setTextSize(14);
-
-            dishLayout.addView(restaurantText);
-
-            // Quantity
-            TextView quantityText = new TextView(this);
-            quantityText.setText(
-                    "Quantity: " + item.quantity
-            );
-            quantityText.setTextSize(14);
-
-            dishLayout.addView(quantityText);
-
-            // Subtotal
-            TextView subtotalText = new TextView(this);
-            subtotalText.setText(
-                    String.format(
-                            Locale.getDefault(),
-                            "Subtotal: $%.2f",
-                            item.price * item.quantity
-                    )
-            );
-            subtotalText.setTextSize(15);
-            subtotalText.setTypeface(null, Typeface.BOLD);
-
-            dishLayout.addView(subtotalText);
-
-            // Add divider to seperate dishes
-            View divider = new View(this);
-            divider.setBackgroundColor(Color.LTGRAY);
-
-            LinearLayout.LayoutParams dividerParams =
-                    new LinearLayout.LayoutParams(
-                            LinearLayout.LayoutParams.MATCH_PARENT,
-                            2
-                    );
-
-            dividerParams.setMargins(0, 12, 0, 0);
-            divider.setLayoutParams(dividerParams);
-
-            dishLayout.addView(divider);
-
-            orderLayout.addView(dishLayout);
+            addSummaryRow(itemsLayout, item, refreshTotals, sheet);
         }
 
-        // Display total
-        TextView totalText = new TextView(this);
+        // thin line between the dishes and the price summary
+        View summaryDivider = new View(this);
+        LinearLayout.LayoutParams summaryDividerParams =
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        dpToPx(1)
+                );
+        summaryDividerParams.setMargins(0, dpToPx(4), 0, dpToPx(8));
+        summaryDivider.setLayoutParams(summaryDividerParams);
+        summaryDivider.setBackgroundColor(Color.rgb(230, 230, 235));
 
-        totalText.setText(
-                String.format(
-                        Locale.getDefault(),
-                        "Total: $%.2f",
-                        orderTotal
+        root.addView(summaryDivider);
+
+        // price summary
+        root.addView(makePriceRow("Subtotal", subtotalValue, false));
+        root.addView(makePriceRow("Total", totalValue, true));
+
+        // place order button
+        placeOrderButton.setAllCaps(false);
+        placeOrderButton.setTextSize(16);
+        placeOrderButton.setTypeface(null, Typeface.BOLD);
+        placeOrderButton.setTextColor(Color.WHITE);
+        placeOrderButton.setStateListAnimator(null);
+        placeOrderButton.setBackground(
+                new RippleDrawable(
+                        ColorStateList.valueOf(Color.argb(70, 255, 255, 255)),
+                        makeRoundedFill(Color.rgb(111, 78, 170), 14),
+                        makeRoundedFill(Color.WHITE, 14)
                 )
         );
 
-        totalText.setTextSize(20);
-        totalText.setTypeface(null, Typeface.BOLD);
-        totalText.setPadding(0, 16, 0, 10);
+        LinearLayout.LayoutParams placeOrderParams =
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        dpToPx(54)
+                );
+        placeOrderParams.setMargins(0, dpToPx(16), 0, dpToPx(4));
+        placeOrderButton.setLayoutParams(placeOrderParams);
 
-        orderLayout.addView(totalText);
+        // place the order when tapped: close the sheet, then save the order
+        placeOrderButton.setOnClickListener(v -> {
+            sheet.dismiss();
+            placeOrder();
+        });
 
-        // Display the order summary
-        new AlertDialog.Builder(this)
-                .setTitle("Order Summary")
-                .setView(scrollView)
-                // Confirm: build the order text, save it to the database and reset the cart.
-                .setPositiveButton("Confirm", (dialog, which) -> {
+        root.addView(placeOrderButton);
 
-                    // build text like 'Dish x2, Other Dish x1' to store with the order
-                    StringBuilder orderDetails = new StringBuilder();
+        // go back to the menu without ordering
+        TextView backToMenu = new TextView(this);
+        backToMenu.setText("Back to menu");
+        backToMenu.setTextSize(15);
+        backToMenu.setTypeface(null, Typeface.BOLD);
+        backToMenu.setTextColor(Color.rgb(111, 78, 170));
+        backToMenu.setGravity(Gravity.CENTER);
+        backToMenu.setMinHeight(dpToPx(44));
+        backToMenu.setOnClickListener(v -> sheet.dismiss());
 
-                    for (CartItem item : cart.values()) {
-                        if (orderDetails.length() > 0) {
-                            orderDetails.append(", ");
-                        }
+        root.addView(backToMenu);
 
-                        orderDetails.append(item.dishName)
-                                .append(" x")
-                                .append(item.quantity);
-                    }
+        // show the item count and prices for the first time
+        refreshTotals.run();
 
-                    // record the current date and time as text
-                    String orderDate = new SimpleDateFormat(
-                            "dd/MM/yyyy HH:mm",
-                            Locale.getDefault()
-                    ).format(new Date());
+        sheet.setContentView(root);
 
-                    // save the order for the 'customer' account; -1 means saving failed
-                    long savedOrder = restaurantDatabase.saveCustomerOrder(
-                            "customer",
-                            orderDate,
-                            orderDetails.toString(),
-                            orderTotal
-                    );
+        sheet.setOnShowListener(dialogInterface -> {
+            // make the sheet's own background see-through so the rounded corners show
+            View sheetContainer = sheet.findViewById(
+                    com.google.android.material.R.id.design_bottom_sheet
+            );
+            if (sheetContainer != null) {
+                sheetContainer.setBackgroundColor(Color.TRANSPARENT);
+            }
 
-                    // Saved: tell the user, empty the cart and refresh the screen
-                    if (savedOrder != -1) {
-                        Toast.makeText(
-                                this,
-                                "Order confirmed and saved.",
-                                Toast.LENGTH_LONG
-                        ).show();
+            // open fully instead of stopping half way up
+            sheet.getBehavior().setSkipCollapsed(true);
+            sheet.getBehavior().setState(BottomSheetBehavior.STATE_EXPANDED);
+        });
 
-                        cart.clear();
-                        updateCartSummary();
-                        recreate();
-                    } else {
-                        // Saving failed: show an error message
-                        Toast.makeText(
-                                this,
-                                "There was a problem saving your order.",
-                                Toast.LENGTH_LONG
-                        ).show();
-                    }
+        sheet.show();
+    }
 
-                })
-                .setNegativeButton("Go Back", null)
-                .show();
+    // Build one dish row for the order summary: picture, details and quantity controls
+    private void addSummaryRow(
+            LinearLayout itemsLayout,
+            CartItem item,
+            Runnable refreshTotals,
+            BottomSheetDialog sheet) {
+
+        // holds the row and the thin line under it, so both are removed together
+        LinearLayout rowContainer = new LinearLayout(this);
+        rowContainer.setOrientation(LinearLayout.VERTICAL);
+
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(0, dpToPx(10), 0, dpToPx(10));
+
+        // dish picture on the left
+        ImageView dishImage = new ImageView(this);
+        dishImage.setLayoutParams(
+                new LinearLayout.LayoutParams(dpToPx(68), dpToPx(68))
+        );
+        dishImage.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        dishImage.setBackground(makeRoundedFill(Color.rgb(247, 247, 247), 12));
+        dishImage.setClipToOutline(true);
+
+        // load the dish image saved in the database (placeholder icon if it cannot be loaded)
+        Glide.with(this)
+                .load(item.dishImageUri)
+                .placeholder(android.R.drawable.ic_menu_gallery)
+                .error(android.R.drawable.ic_menu_gallery)
+                .fallback(android.R.drawable.ic_menu_gallery)
+                .centerCrop()
+                .into(dishImage);
+
+        row.addView(dishImage);
+
+        // middle column: dish name, restaurant and price for one
+        LinearLayout detailsLayout = new LinearLayout(this);
+        detailsLayout.setOrientation(LinearLayout.VERTICAL);
+
+        LinearLayout.LayoutParams detailsParams =
+                new LinearLayout.LayoutParams(
+                        0,
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        1
+                );
+        detailsParams.setMargins(dpToPx(12), 0, dpToPx(8), 0);
+        detailsLayout.setLayoutParams(detailsParams);
+
+        TextView nameText = new TextView(this);
+        nameText.setText(item.dishName);
+        nameText.setTextSize(15);
+        nameText.setTextColor(Color.rgb(32, 36, 58));
+        nameText.setTypeface(null, Typeface.BOLD);
+        nameText.setMaxLines(2);
+
+        detailsLayout.addView(nameText);
+
+        TextView restaurantText = new TextView(this);
+        restaurantText.setText(item.restaurantName == null ? "" : item.restaurantName);
+        restaurantText.setTextSize(12);
+        restaurantText.setTextColor(Color.rgb(130, 130, 130));
+        restaurantText.setMaxLines(1);
+
+        detailsLayout.addView(restaurantText);
+
+        TextView unitPriceText = new TextView(this);
+        unitPriceText.setText(
+                String.format(Locale.getDefault(), "$%.2f each", item.price)
+        );
+        unitPriceText.setTextSize(12);
+        unitPriceText.setTextColor(Color.rgb(130, 130, 130));
+
+        detailsLayout.addView(unitPriceText);
+
+        row.addView(detailsLayout);
+
+        // right column: price for this dish and the quantity stepper
+        LinearLayout rightColumn = new LinearLayout(this);
+        rightColumn.setOrientation(LinearLayout.VERTICAL);
+        rightColumn.setGravity(Gravity.END);
+
+        TextView lineTotalText = new TextView(this);
+        lineTotalText.setTextSize(15);
+        lineTotalText.setTextColor(Color.rgb(32, 36, 58));
+        lineTotalText.setTypeface(null, Typeface.BOLD);
+        lineTotalText.setPadding(0, 0, 0, dpToPx(6));
+
+        rightColumn.addView(lineTotalText);
+
+        // quantity stepper: minus, quantity, plus
+        LinearLayout stepper = new LinearLayout(this);
+        stepper.setOrientation(LinearLayout.HORIZONTAL);
+        stepper.setGravity(Gravity.CENTER_VERTICAL);
+
+        GradientDrawable stepperBackground = makeRoundedFill(Color.WHITE, 18);
+        stepperBackground.setStroke(dpToPx(1), Color.rgb(220, 220, 225));
+        stepper.setBackground(stepperBackground);
+
+        TextView minusButton = makeStepperButton("\u2212");
+        TextView plusButton = makeStepperButton("+");
+
+        TextView quantityValue = new TextView(this);
+        quantityValue.setMinWidth(dpToPx(24));
+        quantityValue.setGravity(Gravity.CENTER);
+        quantityValue.setTextSize(14);
+        quantityValue.setTextColor(Color.rgb(32, 36, 58));
+        quantityValue.setTypeface(null, Typeface.BOLD);
+
+        stepper.addView(minusButton);
+        stepper.addView(quantityValue);
+        stepper.addView(plusButton);
+
+        rightColumn.addView(stepper);
+
+        row.addView(rightColumn);
+
+        // shows this dish's quantity and the price for all of them
+        Runnable refreshRow = () -> {
+            quantityValue.setText(String.valueOf(item.quantity));
+            lineTotalText.setText(
+                    String.format(Locale.getDefault(), "$%.2f", item.price * item.quantity)
+            );
+        };
+
+        // plus: one more of this dish
+        plusButton.setOnClickListener(v -> {
+            item.quantity++;
+            refreshRow.run();
+            syncMenuQuantity(item);
+            updateCartSummary();
+            refreshTotals.run();
+        });
+
+        // minus: one less, and remove the dish when the last one is taken away
+        minusButton.setOnClickListener(v -> {
+            if (item.quantity > 1) {
+                item.quantity--;
+                refreshRow.run();
+            } else {
+                item.quantity = 0;
+                cart.remove(item.dishID);
+                itemsLayout.removeView(rowContainer);
+            }
+
+            syncMenuQuantity(item);
+            updateCartSummary();
+
+            // nothing left to order, so close the sheet
+            if (cart.isEmpty()) {
+                sheet.dismiss();
+                return;
+            }
+
+            refreshTotals.run();
+        });
+
+        refreshRow.run();
+
+        rowContainer.addView(row);
+
+        // thin line under the row
+        View rowDivider = new View(this);
+        rowDivider.setLayoutParams(
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        dpToPx(1)
+                )
+        );
+        rowDivider.setBackgroundColor(Color.rgb(238, 238, 242));
+
+        rowContainer.addView(rowDivider);
+
+        itemsLayout.addView(rowContainer);
+    }
+
+    // Keep the quantity label on the menu card in step with the order summary
+    private void syncMenuQuantity(CartItem item) {
+        TextView label = quantityLabels.get(item.dishID);
+
+        if (label != null) {
+            label.setText("Quantity: " + item.quantity);
+        }
+    }
+
+    // Build a minus or plus button for the quantity stepper
+    private TextView makeStepperButton(String symbol) {
+        TextView button = new TextView(this);
+        button.setText(symbol);
+        button.setTextSize(18);
+        button.setTypeface(null, Typeface.BOLD);
+        button.setTextColor(Color.rgb(111, 78, 170));
+        button.setGravity(Gravity.CENTER);
+        button.setLayoutParams(new LinearLayout.LayoutParams(dpToPx(36), dpToPx(36)));
+
+        // ripple effect when tapped
+        TypedValue ripple = new TypedValue();
+        getTheme().resolveAttribute(
+                android.R.attr.selectableItemBackgroundBorderless,
+                ripple,
+                true
+        );
+        button.setBackgroundResource(ripple.resourceId);
+
+        return button;
+    }
+
+    // Build a row with a label on the left and a price on the right
+    private LinearLayout makePriceRow(String label, TextView valueText, boolean isTotal) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setPadding(0, dpToPx(4), 0, dpToPx(4));
+
+        int textColor = isTotal ? Color.rgb(32, 36, 58) : Color.rgb(110, 110, 120);
+        int textSize = isTotal ? 18 : 14;
+
+        TextView labelText = new TextView(this);
+        labelText.setText(label);
+        labelText.setTextSize(textSize);
+        labelText.setTextColor(textColor);
+        labelText.setLayoutParams(
+                new LinearLayout.LayoutParams(
+                        0,
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        1
+                )
+        );
+
+        valueText.setTextSize(textSize);
+        valueText.setTextColor(textColor);
+
+        if (isTotal) {
+            labelText.setTypeface(null, Typeface.BOLD);
+            valueText.setTypeface(null, Typeface.BOLD);
+        }
+
+        row.addView(labelText);
+        row.addView(valueText);
+
+        return row;
+    }
+
+    // Build a rounded rectangle background in the given colour
+    private GradientDrawable makeRoundedFill(int color, int radiusDp) {
+        GradientDrawable shape = new GradientDrawable();
+        shape.setColor(color);
+        shape.setCornerRadius(dpToPx(radiusDp));
+        return shape;
+    }
+
+    // Save the confirmed order to the database and reset the cart
+    private void placeOrder() {
+
+        // build text like 'Dish x2, Other Dish x1' to store with the order
+        StringBuilder orderDetails = new StringBuilder();
+
+        for (CartItem item : cart.values()) {
+            if (orderDetails.length() > 0) {
+                orderDetails.append(", ");
+            }
+
+            orderDetails.append(item.dishName)
+                    .append(" x")
+                    .append(item.quantity);
+        }
+
+        // record the current date and time as text
+        String orderDate = new SimpleDateFormat(
+                "dd/MM/yyyy HH:mm",
+                Locale.getDefault()
+        ).format(new Date());
+
+        // save the order for the 'customer' account; -1 means saving failed
+        long savedOrder = restaurantDatabase.saveCustomerOrder(
+                "customer",
+                orderDate,
+                orderDetails.toString(),
+                orderTotal
+        );
+
+        // Saved: tell the user, empty the cart and refresh the screen
+        if (savedOrder != -1) {
+            Toast.makeText(
+                    this,
+                    "Order confirmed and saved.",
+                    Toast.LENGTH_LONG
+            ).show();
+
+            cart.clear();
+            updateCartSummary();
+            recreate();
+        } else {
+            // Saving failed: show an error message
+            Toast.makeText(
+                    this,
+                    "There was a problem saving your order.",
+                    Toast.LENGTH_LONG
+            ).show();
+        }
     }
 
     // Restaurant information model.
