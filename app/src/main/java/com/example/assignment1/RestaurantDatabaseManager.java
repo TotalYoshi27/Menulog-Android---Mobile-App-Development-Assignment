@@ -16,7 +16,7 @@ public class RestaurantDatabaseManager {
     public static final String DB_TABLE1 = "FoodDish";
 
     // Layout of Restaurant Table
-    public static final int DB_VERSION = 8;
+    public static final int DB_VERSION = 9;
     private static final String CREATE_TABLE = "CREATE TABLE IF NOT EXISTS " + DB_TABLE +
             " (Restaurant_ID String PRIMARY KEY, Name TEXT, Style_Of_Food TEXT, Location TEXT, " +
             "Minimum_Order_Charge DOUBLE, image_uri TEXT, is_active INTEGER DEFAULT 1);";
@@ -180,14 +180,14 @@ public class RestaurantDatabaseManager {
     }
 
     // Save a confirmed customer order to the CustomerOrders table.
-    public long saveCustomerOrder(String customerUsername, String orderDate,
+    public long saveCustomerOrder(String customerEmail, String orderDate,
                                   String orderDetails, double total) {
         // open the database for writing
         SQLiteDatabase writableDB = helper.getWritableDatabase();
 
         // store the order's details as column value
         ContentValues values = new ContentValues();
-        values.put("customer_username", customerUsername);
+        values.put("customer_email", customerEmail);
         values.put("order_date", orderDate);
         values.put("order_details", orderDetails);
         values.put("total", total);
@@ -197,16 +197,16 @@ public class RestaurantDatabaseManager {
     }
 
     // Retrieve all saved orders for a customer, newest orders first.
-    public ArrayList<String> retrieveCustomerOrders(String customerUsername) {
+    public ArrayList<String> retrieveCustomerOrders(String customerEmail) {
         ArrayList<String> orders = new ArrayList<>();
         SQLiteDatabase readableDB = helper.getReadableDatabase();
 
-        // query (request for) every row, sorted by ID as a number in decending order (newest orders first)
+        // query (request for) every row, sorted by ID as a number in descending order (newest orders first)
         Cursor cursor = readableDB.query(
                 "CustomerOrders", //
                 new String[]{"order_id", "order_date", "order_details", "total"},
-                "customer_username = ?",
-                new String[]{customerUsername},
+                "customer_email = ?",
+                new String[]{customerEmail},
                 null,
                 null,
                 "order_id DESC"
@@ -244,7 +244,7 @@ public class RestaurantDatabaseManager {
     // Inner helper that creates the database and upgrades it when the version number changes.
     public class SQLHelper extends SQLiteOpenHelper {
         // Constructor: passes the database name and version to Android's helper.
-        public SQLHelper (Context c) {
+        public SQLHelper(Context c) {
             super(c, DB_NAME, null, DB_VERSION);
         }
 
@@ -259,14 +259,10 @@ public class RestaurantDatabaseManager {
             // create CustomerOrders table
             db.execSQL("CREATE TABLE IF NOT EXISTS CustomerOrders (" +
                     "order_id INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                    "customer_username TEXT NOT NULL, " +
+                    "customer_email TEXT NOT NULL, " +
                     "order_date TEXT NOT NULL, " +
                     "order_details TEXT NOT NULL, " +
                     "total DOUBLE NOT NULL);");
-
-            // make sure both tables have the is_active column
-            ensureRestaurantActiveColumn(db);
-            FoodDishDatabaseManager.ensureFoodDishActiveColumn(db);
 
             // add the sample records (after the columns are guaranteed to exist)
             DatabaseSeeder.seedDatabase(db);
@@ -281,7 +277,7 @@ public class RestaurantDatabaseManager {
                 // create CustomerOrders table
                 db.execSQL("CREATE TABLE IF NOT EXISTS CustomerOrders (" +
                         "order_id INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                        "customer_username TEXT NOT NULL, " +
+                        "customer_email TEXT NOT NULL, " +
                         "order_date TEXT NOT NULL, " +
                         "order_details TEXT NOT NULL, " +
                         "total DOUBLE NOT NULL);");
@@ -290,7 +286,7 @@ public class RestaurantDatabaseManager {
             // ensure customer order history exists for users upgrading an existing database.
             db.execSQL("CREATE TABLE IF NOT EXISTS CustomerOrders (" +
                     "order_id INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                    "customer_username TEXT NOT NULL, " +
+                    "customer_email TEXT NOT NULL, " +
                     "order_date TEXT NOT NULL, " +
                     "order_details TEXT NOT NULL, " +
                     "total DOUBLE NOT NULL);");
@@ -298,40 +294,7 @@ public class RestaurantDatabaseManager {
             // run onCreate again to make sure every table exists and has the is_active column
             onCreate(db);
         }
-
-        // To check whether a column already exists before adding it
-        private void addColumnIfMissing(SQLiteDatabase db, String table, String column, String type) {
-            // ask SQLite for the list of columns in the table.
-            Cursor cursor = db.rawQuery("PRAGMA table_info(" + table + ")", null);
-            boolean columnExists = false;
-
-            try {
-                // look through the columns for one with the requested name.
-                while (cursor.moveToNext()) {
-                    if (column.equalsIgnoreCase(cursor.getString(cursor.getColumnIndexOrThrow("name")))) {
-                        columnExists = true;
-                        break;
-                    }
-                }
-            } finally {
-                cursor.close();
-            }
-
-            if (!columnExists) {
-                db.execSQL("ALTER TABLE " + table + " ADD COLUMN " + column + " " + type);
-            }
-        }
     }
-
-    // Make sure the Restaurant table has an is_active column and no restaurant has a NULL value
-    public static void ensureRestaurantActiveColumn(SQLiteDatabase db) {
-        if (!columnExists(db, DB_TABLE, "is_active")) {
-            db.execSQL("ALTER TABLE " + DB_TABLE + " ADD COLUMN is_active INTEGER DEFAULT 1");
-        }
-        // existing restaurants become active
-        db.execSQL("UPDATE " + DB_TABLE + " SET is_active = 1 WHERE is_active IS NULL");
-    }
-
     // Checks whether a column exists in the Restaurant table
     private static boolean columnExists(SQLiteDatabase db, String table, String column) {
         Cursor cursor = db.rawQuery("PRAGMA table_info(" + table + ")", null);
@@ -345,6 +308,14 @@ public class RestaurantDatabaseManager {
             cursor.close();
         }
         return false;
+    }
+
+    // Rename the old customer_username column in the CustomerOrders table to customer_email
+    public static void ensureCustomerEmailColumn(SQLiteDatabase db) {
+        if (columnExists(db, "CustomerOrders", "customer_username")
+                && !columnExists(db, "CustomerOrders", "customer_email")) {
+            db.execSQL("ALTER TABLE CustomerOrders RENAME COLUMN customer_username TO customer_email");
+        }
     }
 
     // Mark a restaurant as active (1) or inactive (0)
