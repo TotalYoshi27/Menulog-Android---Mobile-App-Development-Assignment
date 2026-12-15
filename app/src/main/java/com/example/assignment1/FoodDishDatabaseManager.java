@@ -10,7 +10,8 @@ import java.util.ArrayList;
 
 /*
     This file is responsible for reading, adding, updating and deleting records in the FoodDish
-    table, and for finding a dish's image together with its restaurant's logo.
+    table, including creating the next food/dish ID and marking a dish active or inactive. It also
+    finds a dish's price, and its image together with its restaurant's logo, by dish name.
  */
 public class FoodDishDatabaseManager {
     public static final String DB_TABLE1 = AppDatabaseHelper.TABLE_FOOD_DISH;
@@ -225,6 +226,25 @@ public class FoodDishDatabaseManager {
                 "WHERE LOWER(FoodDish.dish_name) = LOWER(?) LIMIT 1";
         // Run the query for the given dish name and return the result cursor.
         return readableDB.rawQuery(query, new String[]{dishName});
+    }
+
+    // Retrieve a dish's current price by dish name (-1 if the dish no longer exists).
+    public double getDishPrice(String dishName) {
+        SQLiteDatabase readableDB = helper.getReadableDatabase();
+        Cursor cursor = readableDB.rawQuery(
+                "SELECT price FROM " + DB_TABLE1 +
+                        " WHERE LOWER(dish_name) = LOWER(?) LIMIT 1",
+                new String[]{dishName});
+
+        try {
+            // return the price if a matching dish was found
+            if (cursor.moveToFirst()) {
+                return cursor.getDouble(0);
+            }
+        } finally {
+            cursor.close();
+        }
+        return -1; // dish was not found, e.g. an admin deleted it after the order
     }
 
     // To delete Food/Dish records based on Food/Dish ID

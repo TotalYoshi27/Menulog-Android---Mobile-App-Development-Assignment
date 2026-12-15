@@ -10,7 +10,7 @@ import java.util.ArrayList;
 
 /*
     This file is responsible for reading, adding, updating and deleting records in the Restaurant
-    table.
+    table, including creating the next restaurant ID and marking a restaurant active or inactive.
  */
 public class RestaurantDatabaseManager {
     public static final String DB_TABLE = AppDatabaseHelper.TABLE_RESTAURANT;

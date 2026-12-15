@@ -8,7 +8,8 @@ import android.util.Log;
 
 /*
     This file is responsible for handling every user account (admins and customers) in the Users
-    table.
+    table: registering new customers and checking a login (email and hashed password) to return
+    the user and their role.
  */
 public class UserDatabaseManager {
     private static final String TAG = "UserDatabase";
@@ -83,7 +84,7 @@ public class UserDatabaseManager {
             // only continue if an account with this email exists.
             if (cursor.moveToFirst()) {
                 if (PasswordHasher.matches(password, cursor.getString(1), cursor.getString(2))) {
-                    // // login succeeded: return the user's name, email and role.
+                    // login succeeded: return the user's name, email and role.
                     return new User(cursor.getString(0), email, cursor.getString(3));
                 }
             }

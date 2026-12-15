@@ -173,7 +173,7 @@ public class CustomerPastOrderScreen extends AppCompatActivity {
         }
     }
 
-    // Builds one row: dish image, name and quantity, and the restaurant logo
+    // Builds one row: dish image, name, quantity x price and cost, and the restaurant logo
     private void addDishRow(LinearLayout card, String dishName, String quantity) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
@@ -191,7 +191,7 @@ public class CustomerPastOrderScreen extends AppCompatActivity {
         loadDishImage(dishImage, dishName);
         row.addView(dishImage);
 
-        // Middle column holding the dish name and the quantity
+        // Middle column holding the dish name, the quantity and price, and the cost for that dish
         LinearLayout textColumn = new LinearLayout(this);
         textColumn.setOrientation(LinearLayout.VERTICAL);
         textColumn.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
@@ -203,12 +203,33 @@ public class CustomerPastOrderScreen extends AppCompatActivity {
         name.setTypeface(null, Typeface.BOLD);
         textColumn.addView(name);
 
+        // look up the dish's price so the quantity can be shown as 'quantity x price'
+        double unitPrice = foodDatabase.getDishPrice(dishName);
+
         TextView quantityText = new TextView(this);
-        quantityText.setText("Quantity: " + quantity);
         quantityText.setTextSize(14);
         quantityText.setTextColor(Color.DKGRAY);
         quantityText.setPadding(0, dpToPx(3), 0, 0);
         textColumn.addView(quantityText);
+
+        if (unitPrice >= 0) {
+            // show 'quantity x price' (e.g. 2 x $9.50) and the cost for that many dishes in bold
+            int quantityNumber = Integer.parseInt(quantity);
+            quantityText.setText(String.format(Locale.getDefault(),
+                    "%d x $%.2f", quantityNumber, unitPrice));
+
+            TextView dishCost = new TextView(this);
+            dishCost.setText(String.format(Locale.getDefault(),
+                    "$%.2f", quantityNumber * unitPrice));
+            dishCost.setTextSize(15);
+            dishCost.setTextColor(Color.rgb(45, 35, 70));
+            dishCost.setTypeface(null, Typeface.BOLD);
+            dishCost.setPadding(0, dpToPx(2), 0, 0);
+            textColumn.addView(dishCost);
+        } else {
+            // price not available (dish was removed), so only show the quantity
+            quantityText.setText("Quantity: " + quantity);
+        }
         row.addView(textColumn);
 
         // Restaurant logo on the right

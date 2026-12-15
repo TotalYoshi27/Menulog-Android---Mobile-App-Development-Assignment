@@ -13,6 +13,11 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
 
+/*
+    This file is the RecyclerView adapter for the admin record lists. It turns each 'id|name|type|
+    location|price|status' record into a row (rowlayout.xml), colouring the status green for Active
+    and red for Inactive.
+ */
 public class CustomAdapter extends RecyclerView.Adapter<CustomAdapter.MyViewHolder>{
 
     // The records to display; each string looks like 'id|name|type|location|price|status'.

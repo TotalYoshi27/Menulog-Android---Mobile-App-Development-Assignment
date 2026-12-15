@@ -9,8 +9,9 @@ import javax.crypto.SecretKeyFactory;
 import javax.crypto.spec.PBEKeySpec;
 
 /*
-    Salted PBKDF2-HMAC-SHA256 password hashing, shared by registration and login.
-    The settings match the hashes already stored by the app, so existing accounts keep working.
+    This file is responsible for hashing passwords with a random salt (PBKDF2-HMAC-SHA256) and for
+    checking a typed password against a stored salt and hash. It is shared by registration, login
+    and the seeded accounts, so passwords are never stored as plain text.
  */
 public final class PasswordHasher {
 
