@@ -9,6 +9,21 @@ public class DatabaseSeeder {
     private static final String TAG = "DatabaseSeeder";
     private static final String DRAWABLE_LINK = "android.resource://com.example.assignment1/drawable/";
 
+    /*
+        Sample login details. Only the salted PBKDF2-HMAC-SHA256 hashes are stored, never the passwords.
+        Demo logins for testing:
+            Admin     admin@menulog.com     /  Admin@1234
+            Customer  customer@menulog.com  /  Customer@1234
+        To use different details, run tools/generate_seed_hash.py and paste the new salt and hash here.
+     */
+    private static final String ADMIN_EMAIL = "admin@gmail.com";
+    private static final String ADMIN_SALT = "HxGEgDD1ZzP7Ma1vTltxtQ==";
+    private static final String ADMIN_HASH = "fypGMtr0JxakL5NnbTQ5bnfh2bMkkKzxg7c+oNkL3iY=";
+
+    private static final String CUSTOMER_EMAIL = "customer@gmail.com";
+    private static final String CUSTOMER_SALT = "GOTiHfv8nCp8Qy2vjE+M0g==";
+    private static final String CUSTOMER_HASH = "Oiw3N1ekn4TJ/RHGZ/zyTRFDFgjwRV8Yxl0bNiWRvJs=";
+
     // Prevent the constructor from being used.
     private DatabaseSeeder() {
     }
@@ -23,6 +38,9 @@ public class DatabaseSeeder {
 
         Log.d(TAG, "Checking sample database records...");
 
+        // Insert the sample admin and customer logins (hashed).
+        seedUsers(db);
+
         // Insert sample restaurants.
         seedRestaurants(db);
 
@@ -30,6 +48,30 @@ public class DatabaseSeeder {
         seedFoodDishes(db);
 
         Log.d(TAG, "Sample database records checked.");
+    }
+
+    // Populate the Users table with one admin and one customer (passwords are stored as salted hashes).
+    private static void seedUsers(SQLiteDatabase db) {
+        insertUser(db, "Admin", ADMIN_EMAIL, ADMIN_SALT, ADMIN_HASH, AppDatabaseHelper.ROLE_ADMIN);
+        insertUser(db, "Sample Customer", CUSTOMER_EMAIL, CUSTOMER_SALT, CUSTOMER_HASH,
+                AppDatabaseHelper.ROLE_CUSTOMER);
+    }
+
+    // Insert a user without overwriting an existing account with the same email.
+    private static void insertUser(SQLiteDatabase db, String name, String email,
+                                   String salt, String hash, String role) {
+        ContentValues values = new ContentValues();
+        values.put("name", name);
+        values.put("email", email);
+        values.put("password_salt", salt);
+        values.put("password_hash", hash);
+        values.put("role", role);
+
+        long result = db.insertWithOnConflict(
+                AppDatabaseHelper.TABLE_USERS, null, values,
+                SQLiteDatabase.CONFLICT_IGNORE); // keep the existing account if the email is already used
+
+        Log.d(TAG, "User: " + email + ", role: " + role + ", result: " + result);
     }
 
     // Populate the Restaurant table.

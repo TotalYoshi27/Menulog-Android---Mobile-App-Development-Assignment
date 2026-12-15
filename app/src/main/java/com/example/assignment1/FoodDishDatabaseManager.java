@@ -4,37 +4,27 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
-import android.database.sqlite.SQLiteOpenHelper;
 import android.util.Log;
 
 import java.util.ArrayList;
 
 public class FoodDishDatabaseManager {
-    // Database name and table names
-    public static final String DB_NAME1 = "Assignment1Database";
-    public static final String DB_TABLE1 = "FoodDish";
-
-    // Layout of FoodDish Table
-    public static final int DB_VERSION = 11;
-    private static final String CREATE_TABLE = "CREATE TABLE IF NOT EXISTS " + DB_TABLE1 +
-            " (food_dish_ID String PRIMARY KEY, dish_name TEXT, restaurant TEXT, " +
-            "main_ingredients TEXT, " + "price DOUBLE, image_uri TEXT, " +
-            " is_active INTEGER DEFAULT 1);";
+    public static final String DB_TABLE1 = AppDatabaseHelper.TABLE_FOOD_DISH;
 
     // Declare Variables
-    private FoodDishDatabaseManager.SQLHelper helper;
+    private AppDatabaseHelper helper;
     private SQLiteDatabase db;
     private Context context;
 
     public FoodDishDatabaseManager(Context c) {
         this.context = c;
-        helper = new FoodDishDatabaseManager.SQLHelper(c);
+        helper = new AppDatabaseHelper(c);
         this.db = helper.getWritableDatabase();
     }
 
     // To open FoodDish database
     public FoodDishDatabaseManager openReadable() throws android.database.SQLException {
-        helper = new FoodDishDatabaseManager.SQLHelper(context);
+        helper = new AppDatabaseHelper(context);
         db = helper.getReadableDatabase();
         return this;
     }
@@ -194,129 +184,6 @@ public class FoodDishDatabaseManager {
             Log.e("FoodDishDatabase", "No Food/Dish found with ID: " + id);
         }
         return rowsUpdated;
-    }
-    // Inner helper that creates the database and upgrades it when the version number changes.
-    public class SQLHelper extends SQLiteOpenHelper {
-        // Constructor: passes the database name and version to Android's helper.
-        public SQLHelper (Context c) {
-            super(c, DB_NAME1, null, DB_VERSION);
-        }
-
-        // Called the first time the database is created: builds all three tables.
-        @Override
-        public void onCreate(SQLiteDatabase db) {
-
-            // Create the FoodDish table.
-            db.execSQL(CREATE_TABLE);
-
-            // Create Restaurant table if it does not already exist
-            db.execSQL("CREATE TABLE IF NOT EXISTS Restaurant (" +
-                    "Restaurant_ID String PRIMARY KEY, Name TEXT, Style_Of_Food TEXT, Location TEXT, " +
-                    "Minimum_Order_Charge DOUBLE, image_uri TEXT, is_active INTEGER DEFAULT 1);");
-
-            // Create CustomerOrders table if it does not already exist
-            db.execSQL("CREATE TABLE IF NOT EXISTS CustomerOrders (" +
-                    "order_id INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                    "customer_email TEXT NOT NULL, " +
-                    "order_date TEXT NOT NULL, " +
-                    "order_details TEXT NOT NULL, " +
-                    "total DOUBLE NOT NULL);");
-
-            // add the sample records
-            DatabaseSeeder.seedDatabase(db);
-        }
-
-        // Called when DB_VERSION increases: updates an older database without deleting its data.
-        @Override
-        public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-
-            // Make sure both tables exist.
-            db.execSQL(CREATE_TABLE);
-
-            db.execSQL("CREATE TABLE IF NOT EXISTS Restaurant (" +
-                    "Restaurant_ID String PRIMARY KEY, Name TEXT, Style_Of_Food TEXT, Location TEXT, " +
-                    "Minimum_Order_Charge DOUBLE, image_uri TEXT, is_active INTEGER DEFAULT 1);");
-
-            // Add the is_active column to FoodDish if it does not already exist.
-            addColumnIfMissing(db, DB_TABLE1, "is_active", "INTEGER DEFAULT 1");
-
-            // Add the is_active column to Restaurant if it does not already exist.
-            addColumnIfMissing(db, "Restaurant", "is_active", "INTEGER DEFAULT 1");
-
-            // Create Customers table for registered customer accounts.
-            db.execSQL("CREATE TABLE IF NOT EXISTS Customers (" +
-                    "customer_id INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                    "customer_name TEXT NOT NULL, " +
-                    "customer_email TEXT NOT NULL UNIQUE, " +
-                    "password_salt TEXT NOT NULL, " +
-                    "password_hash TEXT NOT NULL);");
-
-            // Create CustomerOrders table.
-            db.execSQL("CREATE TABLE IF NOT EXISTS CustomerOrders (" +
-                    "order_id INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                    "customer_email TEXT NOT NULL, " +
-                    "order_date TEXT NOT NULL, " +
-                    "order_details TEXT NOT NULL, " +
-                    "total DOUBLE NOT NULL);");
-
-            // Rename the old customer_username column if necessary.
-            if (columnExists(db, "CustomerOrders", "customer_username")
-                    && !columnExists(db, "CustomerOrders", "customer_email")) {
-                db.execSQL("ALTER TABLE CustomerOrders " +
-                        "RENAME COLUMN customer_username TO customer_email");
-            }
-
-            // Seed missing sample records after the required columns exist.
-            DatabaseSeeder.seedDatabase(db);
-        }
-
-        // To check whether a column already exists before adding it
-        private void addColumnIfMissing(SQLiteDatabase db, String table, String column, String type) {
-
-            // Ask SQLite for the list of columns in the table.
-            Cursor cursor = db.rawQuery("PRAGMA table_info(" + table + ")", null);
-            boolean columnExists = false;
-
-            try {
-                // Look through the columns for one with the requested name.
-                while (cursor.moveToNext()) {
-                    if (column.equalsIgnoreCase(cursor.getString(cursor.getColumnIndexOrThrow("name")))) {
-                        columnExists = true;
-                        break;
-                    }
-                }
-            } finally {
-                cursor.close();
-            }
-
-            if (!columnExists) {
-                db.execSQL("ALTER TABLE " + table + " ADD COLUMN " + column + " " + type);
-            }
-        }
-    }
-
-    // Make sure the FoodDish table has an is_active column and no food/dish has a NULL value
-    public static void ensureFoodDishActiveColumn(SQLiteDatabase db) {
-        if (!columnExists(db, DB_TABLE1, "is_active")) {
-            db.execSQL("ALTER TABLE " + DB_TABLE1 + " ADD COLUMN is_active INTEGER DEFAULT 1");
-        }
-        // existing food/dishes become active
-        db.execSQL("UPDATE " + DB_TABLE1 + " SET is_active = 1 WHERE is_active IS NULL");
-    }
-
-    // Checks whether a column exists in the FoodDish table
-    private static boolean columnExists(SQLiteDatabase db, String table, String column) {
-        Cursor cursor = db.rawQuery("PRAGMA table_info(" + table + ")", null);
-        try {
-            while (cursor.moveToNext()) {
-                if (column.equalsIgnoreCase(cursor.getString(cursor.getColumnIndexOrThrow("name")))) {
-                    return true;
-                }
-            }
-        } finally {
-            cursor.close();
-        }
-        return false;
     }
 
     // To gather all records of foodDish Database

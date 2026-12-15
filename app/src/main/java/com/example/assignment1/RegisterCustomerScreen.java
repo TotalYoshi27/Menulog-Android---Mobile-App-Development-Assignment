@@ -1,4 +1,3 @@
-
 package com.example.assignment1;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -14,7 +13,7 @@ import java.util.Locale;
 public class RegisterCustomerScreen extends AppCompatActivity {
 
     private EditText nameEdit, emailEdit, passwordEdit, confirmPasswordEdit;
-    private RestaurantDatabaseManager databaseManager;
+    private UserDatabaseManager databaseManager;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -29,7 +28,7 @@ public class RegisterCustomerScreen extends AppCompatActivity {
         Button registerButton = findViewById(R.id.registerCustomerBtn);
         Button backButton = findViewById(R.id.backToLoginBtn);
 
-        databaseManager = new RestaurantDatabaseManager(this);
+        databaseManager = new UserDatabaseManager(this);
 
         // Register the customer account.
         registerButton.setOnClickListener(v -> registerCustomer());

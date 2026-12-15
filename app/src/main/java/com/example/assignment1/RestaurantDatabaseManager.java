@@ -4,48 +4,27 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
-import android.database.sqlite.SQLiteOpenHelper;
 import android.util.Log;
 
 import java.util.ArrayList;
 
-import android.util.Base64;
-import java.security.MessageDigest;
-import java.security.SecureRandom;
-import javax.crypto.SecretKeyFactory;
-import javax.crypto.spec.PBEKeySpec;
-
 public class RestaurantDatabaseManager {
-    // Database name and table names
-    public static final String DB_NAME = "Assignment1Database";
-    public static final String DB_TABLE = "Restaurant";
-    public static final String DB_TABLE1 = "FoodDish";
-
-    // Layout of Restaurant Table
-    public static final int DB_VERSION = 11;
-    private static final String CREATE_TABLE = "CREATE TABLE IF NOT EXISTS " + DB_TABLE +
-            " (Restaurant_ID String PRIMARY KEY, Name TEXT, Style_Of_Food TEXT, Location TEXT, " +
-            "Minimum_Order_Charge DOUBLE, image_uri TEXT, is_active INTEGER DEFAULT 1);";
-
-    private static final String CREATE_TABLE1 = "CREATE TABLE IF NOT EXISTS " + DB_TABLE1 +
-            " (food_dish_ID String PRIMARY KEY, dish_name TEXT, restaurant TEXT, " +
-            "main_ingredients TEXT, " + "price DOUBLE, image_uri TEXT, " +
-            " is_active INTEGER DEFAULT 1);";
+    public static final String DB_TABLE = AppDatabaseHelper.TABLE_RESTAURANT;
 
     // Declare Variables
-    private SQLHelper helper; // helper creates/upgrades the database
+    private AppDatabaseHelper helper; // helper creates/upgrades the database
     private SQLiteDatabase db; // db is the open connection
     private Context context; // context opens the database
 
     public RestaurantDatabaseManager(Context c) {
         this.context = c;
-        helper = new SQLHelper(c);
+        helper = new AppDatabaseHelper(c);
         this.db = helper.getWritableDatabase();
     }
 
     // To open restaurant database
     public RestaurantDatabaseManager openReadable() throws android.database.SQLException {
-        helper = new SQLHelper(context);
+        helper = new AppDatabaseHelper(context);
         db = helper.getReadableDatabase();
         return this;
     }
@@ -247,202 +226,6 @@ public class RestaurantDatabaseManager {
         return readableDB.rawQuery(query, new String[]{dishName});
     }
 
-
-    // Register a new customer account.
-    public boolean registerCustomer(String name, String email, String password) {
-        SQLiteDatabase writableDB = helper.getWritableDatabase();
-
-        // Generate a unique random salt for the customer's password.
-        byte[] salt = new byte[16];
-        new SecureRandom().nextBytes(salt);
-
-        try {
-            // Hash the password before saving it to the database.
-            PBEKeySpec spec = new PBEKeySpec(
-                    password.toCharArray(), salt, 120000, 256);
-
-            byte[] passwordHash;
-            try {
-                SecretKeyFactory factory = SecretKeyFactory.getInstance(
-                        "PBKDF2WithHmacSHA256");
-                passwordHash = factory.generateSecret(spec).getEncoded();
-            } finally {
-                spec.clearPassword();
-            }
-
-            // Store the customer details and hashed password.
-            ContentValues values = new ContentValues();
-            values.put("customer_name", name);
-            values.put("customer_email", email);
-            values.put("password_salt", Base64.encodeToString(salt, Base64.NO_WRAP));
-            values.put("password_hash",
-                    Base64.encodeToString(passwordHash, Base64.NO_WRAP));
-
-            // insertOrThrow prevents duplicate email addresses.
-            writableDB.insertOrThrow("Customers", null, values);
-
-            return true;
-
-        } catch (android.database.SQLException e) {
-            Log.e("CustomerDatabase", "Customer registration failed", e);
-            return false;
-        } catch (Exception e) {
-            Log.e("CustomerDatabase", "Password hashing failed", e);
-            return false;
-        }
-    }
-
-    // Check customer login details against the Customers table.
-    public String authenticateCustomer(String email, String password) {
-        SQLiteDatabase readableDB = helper.getReadableDatabase();
-
-        Cursor cursor = readableDB.query(
-                "Customers",
-                new String[]{"customer_name", "password_salt", "password_hash"},
-                "customer_email = ?",
-                new String[]{email},
-                null,
-                null,
-                null
-        );
-
-        try {
-            if (cursor.moveToFirst()) {
-                String name = cursor.getString(0);
-                String saltString = cursor.getString(1);
-                String hashString = cursor.getString(2);
-
-                byte[] salt = Base64.decode(saltString, Base64.DEFAULT);
-                byte[] expectedHash = Base64.decode(hashString, Base64.DEFAULT);
-
-                PBEKeySpec spec = new PBEKeySpec(
-                        password.toCharArray(), salt, 120000, 256);
-
-                try {
-                    SecretKeyFactory factory = SecretKeyFactory.getInstance(
-                            "PBKDF2WithHmacSHA256");
-
-                    byte[] actualHash = factory.generateSecret(spec).getEncoded();
-
-                    // Compare password hashes without comparing plain-text passwords.
-                    if (MessageDigest.isEqual(expectedHash, actualHash)) {
-                        return name;
-                    }
-                } finally {
-                    spec.clearPassword();
-                }
-            }
-        } catch (Exception e) {
-            Log.e("CustomerDatabase", "Customer login failed", e);
-        } finally {
-            cursor.close();
-        }
-
-        return null;
-    }
-
-    // Inner helper that creates the database and upgrades it when the version number changes.
-    public class SQLHelper extends SQLiteOpenHelper {
-        // Constructor: passes the database name and version to Android's helper.
-        public SQLHelper(Context c) {
-            super(c, DB_NAME, null, DB_VERSION);
-        }
-
-        // Called the first time the database is created: builds all three tables.
-        @Override
-        public void onCreate(SQLiteDatabase db) {
-
-            // create the Restaurant and FoodDish tables.
-            db.execSQL(CREATE_TABLE);
-            db.execSQL(CREATE_TABLE1);
-
-            // create Customers table for registered customer accounts
-            db.execSQL("CREATE TABLE IF NOT EXISTS Customers (" +
-                    "customer_id INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                    "customer_name TEXT NOT NULL, " +
-                    "customer_email TEXT NOT NULL UNIQUE, " +
-                    "password_salt TEXT NOT NULL, " +
-                    "password_hash TEXT NOT NULL);");
-
-            // create CustomerOrders table
-            db.execSQL("CREATE TABLE IF NOT EXISTS CustomerOrders (" +
-                    "order_id INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                    "customer_email TEXT NOT NULL, " +
-                    "order_date TEXT NOT NULL, " +
-                    "order_details TEXT NOT NULL, " +
-                    "total DOUBLE NOT NULL);");
-
-            // add the sample records (after the columns are guaranteed to exist)
-            DatabaseSeeder.seedDatabase(db);
-        }
-
-        // When DB_VERSION increases, updates an older database without deleting its data.
-        @Override
-        public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-
-            // Make sure the Restaurant and FoodDish tables exist.
-            db.execSQL(CREATE_TABLE);
-            db.execSQL(CREATE_TABLE1);
-
-            // Add the is_active column to Restaurant if it does not already exist.
-            if (!columnExists(db, DB_TABLE, "is_active")) {
-                db.execSQL("ALTER TABLE " + DB_TABLE +
-                        " ADD COLUMN is_active INTEGER DEFAULT 1");
-            }
-
-            // Add the is_active column to FoodDish if it does not already exist.
-            if (!columnExists(db, DB_TABLE1, "is_active")) {
-                db.execSQL("ALTER TABLE " + DB_TABLE1 +
-                        " ADD COLUMN is_active INTEGER DEFAULT 1");
-            }
-
-            // Create Customers table for registered customer accounts.
-            db.execSQL("CREATE TABLE IF NOT EXISTS Customers (" +
-                    "customer_id INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                    "customer_name TEXT NOT NULL, " +
-                    "customer_email TEXT NOT NULL UNIQUE, " +
-                    "password_salt TEXT NOT NULL, " +
-                    "password_hash TEXT NOT NULL);");
-
-            // Create CustomerOrders table.
-            db.execSQL("CREATE TABLE IF NOT EXISTS CustomerOrders (" +
-                    "order_id INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                    "customer_email TEXT NOT NULL, " +
-                    "order_date TEXT NOT NULL, " +
-                    "order_details TEXT NOT NULL, " +
-                    "total DOUBLE NOT NULL);");
-
-            // Rename the old customer_username column if an older database uses it.
-            ensureCustomerEmailColumn(db);
-
-            // Seed missing sample records after the required columns exist.
-            DatabaseSeeder.seedDatabase(db);
-        }
-
-        // Checks whether a column exists in a table.
-        private boolean columnExists(SQLiteDatabase db, String table, String column) {
-            Cursor cursor = db.rawQuery("PRAGMA table_info(" + table + ")", null);
-            try {
-                while (cursor.moveToNext()) {
-                    if (column.equalsIgnoreCase(cursor.getString(
-                            cursor.getColumnIndexOrThrow("name")))) {
-                        return true;
-                    }
-                }
-            } finally {
-                cursor.close();
-            }
-            return false;
-        }
-
-        // Rename the old customer_username column in the CustomerOrders table to customer_email.
-        public void ensureCustomerEmailColumn(SQLiteDatabase db) {
-            if (columnExists(db, "CustomerOrders", "customer_username")
-                    && !columnExists(db, "CustomerOrders", "customer_email")) {
-                db.execSQL("ALTER TABLE CustomerOrders RENAME COLUMN customer_username TO customer_email");
-            }
-        }
-    } // End of SQLHelper class.
 
     // Mark a restaurant as active (1) or inactive (0).
     public int setRestaurantActive(String id, boolean active) {

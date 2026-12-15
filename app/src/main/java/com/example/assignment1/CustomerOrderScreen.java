@@ -36,7 +36,6 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 
 public class CustomerOrderScreen extends AppCompatActivity {
-
     private LinearLayout menuContainer; // the container that holds the dish cards
     private TextView cartSummary; // the container that holds text that shows the cart summary
 
@@ -78,9 +77,6 @@ public class CustomerOrderScreen extends AppCompatActivity {
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayShowTitleEnabled(false);
         }
-        // display the logged in customer's name in the toolbar.
-        TextView toolbarGreeting = findViewById(R.id.customerToolbarGreeting);
-        toolbarGreeting.setText("Hi " + CustomerSession.getCustomerName(this));
 
         // link the dish container and the cart summary text from the layout
         menuContainer = findViewById(R.id.menuContainer);
