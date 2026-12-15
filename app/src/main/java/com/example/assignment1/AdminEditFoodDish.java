@@ -20,6 +20,11 @@ import android.widget.Toast;
 
 import com.bumptech.glide.Glide;
 
+/*
+    This file is the admin screen (fragment), responsible for editing or deleting an existing
+    food/dish record, including its name of dish, name of restaurant, ingredients, price,
+    image of dish, and active status.
+ */
 public class AdminEditFoodDish extends Fragment {
 
     // Declare Variables

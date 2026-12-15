@@ -21,6 +21,10 @@ import java.util.regex.Pattern;
 import com.bumptech.glide.Glide;
 import android.content.Intent;
 
+/*
+    This file is the customer past orders screen, it shows the logged in customer's saved orders
+    with dish pictures and restaurant logos.
+ */
 public class CustomerPastOrderScreen extends AppCompatActivity {
 
     // Database access, and the container that holds the order cards

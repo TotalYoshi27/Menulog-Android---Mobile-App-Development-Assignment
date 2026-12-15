@@ -19,7 +19,11 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.bumptech.glide.Glide;
-
+/*
+    This file is the admin screen (fragment), responsible for editing or deleting an existing
+    restaurant record, including its name of restaurant, food style, location of restaurant,
+    minimum order charge, image of restaurant logo, and active status.
+ */
 public class AdminEditRestaurant extends Fragment {
 
     // Declare Variables

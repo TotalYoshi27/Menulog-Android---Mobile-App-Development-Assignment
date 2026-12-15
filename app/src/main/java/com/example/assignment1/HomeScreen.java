@@ -6,6 +6,10 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 
+/*
+    This file is the app's first screen when launching the app. It takes the user to the login
+    screen.
+ */
 public class HomeScreen extends AppCompatActivity {
 
     @Override

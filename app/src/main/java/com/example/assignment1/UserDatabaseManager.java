@@ -7,8 +7,8 @@ import android.database.sqlite.SQLiteDatabase;
 import android.util.Log;
 
 /*
-    Handles every user account (admins and customers) in the Users table.
-    Restaurant, food/dish and order code no longer deals with logins.
+    This file is responsible for handling every user account (admins and customers) in the Users
+    table.
  */
 public class UserDatabaseManager {
     private static final String TAG = "UserDatabase";

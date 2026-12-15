@@ -15,6 +15,10 @@ import android.widget.TextView;
 
 import java.util.ArrayList;
 
+/*
+    This file is the admin screen (fragment) that lists every food/dish record and can clear
+    them all.
+ */
 public class AdminViewFoodDish extends Fragment {
     // Declare Variables
     private FoodDishDatabaseManager mydManger;

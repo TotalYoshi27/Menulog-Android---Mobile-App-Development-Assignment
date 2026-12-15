@@ -11,6 +11,10 @@ import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
 
+/*
+    This file is the admin food/dish screen. It holds the toolbar menu and switches between the
+    view, add and edit food/dish fragments.
+ */
 public class AdminFoodDishScreen extends AppCompatActivity {
 
     @Override

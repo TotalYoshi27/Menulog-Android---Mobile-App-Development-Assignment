@@ -17,6 +17,11 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+/*
+    This file is the admin screen (fragment), responsible for adding a new food/dish record,
+    including its food/dish ID, name of food/dish, restaurant name, ingredients used in food/dish,
+    price of food/dish and image of the food/dish.
+ */
 public class AdminAddFoodDish extends Fragment {
 
     // Declare variables

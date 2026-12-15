@@ -8,6 +8,10 @@ import android.util.Log;
 
 import java.util.ArrayList;
 
+/*
+    This file is responsible for reading, adding, updating and deleting records in the FoodDish
+    table.
+ */
 public class FoodDishDatabaseManager {
     public static final String DB_TABLE1 = AppDatabaseHelper.TABLE_FOOD_DISH;
 

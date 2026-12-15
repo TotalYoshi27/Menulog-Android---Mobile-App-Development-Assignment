@@ -34,7 +34,10 @@ import java.util.Date;
 import com.bumptech.glide.Glide;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
-
+/*
+    This file is the customer ordering screen, it shows the available dishes, manages the cart, and
+    reviews and saves the order.
+ */
 public class CustomerOrderScreen extends AppCompatActivity {
     private LinearLayout menuContainer; // the container that holds the dish cards
     private TextView cartSummary; // the container that holds text that shows the cart summary

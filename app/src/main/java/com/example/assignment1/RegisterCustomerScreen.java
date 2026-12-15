@@ -10,6 +10,9 @@ import android.widget.Toast;
 
 import java.util.Locale;
 
+/*
+    This file is the screen where a new customer creates an account.
+ */
 public class RegisterCustomerScreen extends AppCompatActivity {
 
     private EditText nameEdit, emailEdit, passwordEdit, confirmPasswordEdit;

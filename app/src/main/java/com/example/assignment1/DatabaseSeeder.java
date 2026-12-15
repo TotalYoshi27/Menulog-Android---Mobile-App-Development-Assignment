@@ -4,6 +4,10 @@ import android.content.ContentValues;
 import android.database.sqlite.SQLiteDatabase;
 import android.util.Log;
 
+/*
+    This file is responsible for inserting the sample restaurants, food/dishes and hashed
+    admin/customer logins into the database.
+ */
 public class DatabaseSeeder {
 
     private static final String TAG = "DatabaseSeeder";

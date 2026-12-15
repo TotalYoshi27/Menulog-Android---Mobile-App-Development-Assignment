@@ -18,6 +18,10 @@ import android.widget.Toast;
 import java.util.ArrayList;
 import java.util.List;
 
+/*
+    This file is the admin screen (fragment), responsible for choosing which food/dish ID to edit
+    from a dropdown.
+ */
 public class AdminSelectEditFoodDish extends Fragment {
 
     // Declare variables

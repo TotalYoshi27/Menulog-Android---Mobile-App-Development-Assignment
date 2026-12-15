@@ -16,6 +16,11 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+/*
+    This file is the admin screen (fragment), responsible for adding a new restaurant record,
+    including its restaurant ID, name of restaurant, food style, location of restaurant,
+    minimum order charge and image of the restaurant logo.
+ */
 public class AdminAddRestaurant extends Fragment {
 
     // Declare variables

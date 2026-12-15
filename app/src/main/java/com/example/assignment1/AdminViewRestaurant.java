@@ -14,6 +14,10 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
 
+/*
+    This file is the admin screen (fragment) that lists every restaurant record and can clear
+    them all.
+ */
 public class AdminViewRestaurant extends Fragment {
     // Declare Variables
     private RestaurantDatabaseManager mydManger;

@@ -6,6 +6,10 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 
+/*
+    This file is the admin home screen, it links to the restaurant and food/dish screens and logs
+    the admin out.
+ */
 public class AdminMainScreen extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {

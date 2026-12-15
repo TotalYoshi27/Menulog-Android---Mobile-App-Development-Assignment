@@ -7,7 +7,10 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
 
-
+/*
+    This file is the customer home screen, this screen greets the customer and provides links to
+    ordering, past orders and logout screens.
+ */
 public class CustomerMainScreen extends AppCompatActivity {
 
     @Override

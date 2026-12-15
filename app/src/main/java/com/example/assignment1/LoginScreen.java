@@ -12,6 +12,10 @@ import android.widget.Toast;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
+/*
+    This file is the login screen, it validates the email and password, then sends admins and
+    customers to their own screens.
+ */
 public class LoginScreen extends AppCompatActivity {
 
     // UI controls: the email box, password box, login button, create account button

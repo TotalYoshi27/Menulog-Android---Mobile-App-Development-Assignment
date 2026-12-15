@@ -4,6 +4,10 @@ package com.example.assignment1;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+/*
+    This file remembers which customer is logged in (name and email) using SharedPreferences, and
+    clears it on logout.
+ */
 public class CustomerSession {
 
     private static final String PREF_NAME = "CustomerSession";
