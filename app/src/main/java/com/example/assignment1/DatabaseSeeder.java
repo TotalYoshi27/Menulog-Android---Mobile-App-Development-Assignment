@@ -52,7 +52,7 @@ public class DatabaseSeeder {
                 "Woolworths",
                 "Salad",
                 "Narellan",
-                10.00,
+                3.00,
                 true, // active: visible to customers
                 drawableLink("woolies_logo")
         );
@@ -63,7 +63,7 @@ public class DatabaseSeeder {
                 "Thai Paragon",
                 "Thai",
                 "Gregory Hills",
-                10.00,
+                14.00,
                 true, // active: visible to customers
                 drawableLink("thai_paragon_logo")
         );
@@ -74,7 +74,7 @@ public class DatabaseSeeder {
                 "Coles",
                 "Fast Food",
                 "Sydney",
-                10.00,
+                3.00,
                 false, // inactive: hidden from customers until the admin activates it
                 drawableLink("coles_logo")
         );
@@ -98,7 +98,7 @@ public class DatabaseSeeder {
                 db,
                 "2",
                 "Cucumber and Tomato Salad",
-                "Thai Paragon",
+                "Woolworths",
                 "Cucumber, tomato and salad dressing",
                 3.00,
                 true, // active: visible to customers

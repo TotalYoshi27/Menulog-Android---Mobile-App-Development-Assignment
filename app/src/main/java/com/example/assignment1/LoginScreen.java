@@ -18,9 +18,12 @@ import javax.crypto.SecretKeyFactory;
 
 public class LoginScreen extends AppCompatActivity {
 
-    // UI controls: the email box, the password box and the Login button.
+    // UI controls: the email box, password box, login button, create account button
     private EditText emailEdit, passwordEdit;
     private Button login;
+
+    private Button createAccount;
+    private RestaurantDatabaseManager databaseManager;
 
     // Emails and passwords are stored as salted PBKDF2 hashes, not plain text.
     // PBKDF2 settings: how many hashing rounds to run and how long the resulting hash is (in bits).
@@ -69,6 +72,7 @@ public class LoginScreen extends AppCompatActivity {
         // Link variable names with the UI controls above
         emailEdit = findViewById(R.id.emailTxt);
         passwordEdit = findViewById(R.id.passwordTxt);
+        createAccount = findViewById(R.id.CreateAccountBtn);
         login = findViewById(R.id.LoginBtn);
 
         // only let valid email characters be typed into the email box, up to the maximum length
@@ -82,6 +86,15 @@ public class LoginScreen extends AppCompatActivity {
                 allowOnly(PASSWORD_CHARACTER),
                 new InputFilter.LengthFilter(MAX_PASSWORD_LENGTH)
         });
+
+        databaseManager = new RestaurantDatabaseManager(this);
+
+        // Open the customer registration screen.
+        createAccount.setOnClickListener(v -> {
+            Intent intent = new Intent(LoginScreen.this, RegisterCustomerScreen.class);
+            startActivity(intent);
+        });
+
 
         // when Login is tapped, check the inputs and decide where to send the user.
         login.setOnClickListener(view -> {
@@ -133,20 +146,28 @@ public class LoginScreen extends AppCompatActivity {
                     startActivity(nextIntent);
                 }
                 /*
-                    If entered customer credentials match against salted hashes.
-                    Direct to customer main screen.
+                    Check whether the entered details belong to a registered customer.
+                    Direct to customer main screen if successful.
                  */
-                else if (matchesHash(email, CUSTOMER_EMAIL_SALT, CUSTOMER_EMAIL_HASH)
-                        && matchesHash(password, CUSTOMER_PASSWORD_SALT, CUSTOMER_PASSWORD_HASH)) {
-                    Intent nextIntent = new Intent(LoginScreen.this, CustomerMainScreen.class);
-                    nextIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                    startActivity(nextIntent);
-                }
                 else {
-                    // Toast appears to inform the user that the email or password is incorrect.
-                    Toast.makeText(LoginScreen.this,
-                            "Email or password is incorrect, try again", Toast.LENGTH_SHORT).show();
-                    passwordEdit.setText("");
+                    String customerName = databaseManager.authenticateCustomer(email, password);
+
+                    if (customerName != null) {
+                        // Save the customer's details for the current session.
+                        CustomerSession.login(LoginScreen.this, customerName, email);
+
+                        Intent nextIntent = new Intent(
+                                LoginScreen.this, CustomerMainScreen.class);
+                        nextIntent.addFlags(
+                                Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                        startActivity(nextIntent);
+                    } else {
+                        // Toast appears to inform the user that the email or password is incorrect.
+                        Toast.makeText(LoginScreen.this,
+                                "Email or password is incorrect, try again",
+                                Toast.LENGTH_SHORT).show();
+                        passwordEdit.setText("");
+                    }
                 }
             } catch (Exception e) {
                 // Hashing failed unexpectedly: tell the user to try again.

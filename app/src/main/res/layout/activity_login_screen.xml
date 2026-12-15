@@ -66,5 +66,14 @@
             android:textAllCaps="false"
             android:textSize="16sp" />
 
+        <Button
+            android:id="@+id/CreateAccountBtn"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="12dp"
+            android:text="Create an Account"
+            android:textAllCaps="false"
+            android:textSize="15sp" />
+
     </LinearLayout>
 </ScrollView>

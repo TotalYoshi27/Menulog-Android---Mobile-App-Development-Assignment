@@ -15,7 +15,7 @@ public class FoodDishDatabaseManager {
     public static final String DB_TABLE1 = "FoodDish";
 
     // Layout of FoodDish Table
-    public static final int DB_VERSION = 9;
+    public static final int DB_VERSION = 11;
     private static final String CREATE_TABLE = "CREATE TABLE IF NOT EXISTS " + DB_TABLE1 +
             " (food_dish_ID String PRIMARY KEY, dish_name TEXT, restaurant TEXT, " +
             "main_ingredients TEXT, " + "price DOUBLE, image_uri TEXT, " +
@@ -230,24 +230,28 @@ public class FoodDishDatabaseManager {
         @Override
         public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
 
-            // write a warning to Logcat noting that an upgrade is happening.
-            Log.w("FoodDish table", "Upgrading database to add image and order history columns");
+            // Make sure both tables exist.
+            db.execSQL(CREATE_TABLE);
 
-            // add image column to existing FoodDish table
-            if (oldVersion < 2) {
-                addColumnIfMissing(db, DB_TABLE1, "image_uri", "TEXT");
-                addColumnIfMissing(db, "Restaurant", "image_uri", "TEXT");
+            db.execSQL("CREATE TABLE IF NOT EXISTS Restaurant (" +
+                    "Restaurant_ID String PRIMARY KEY, Name TEXT, Style_Of_Food TEXT, Location TEXT, " +
+                    "Minimum_Order_Charge DOUBLE, image_uri TEXT, is_active INTEGER DEFAULT 1);");
 
-                // Create CustomerOrders table
-                db.execSQL("CREATE TABLE IF NOT EXISTS CustomerOrders (" +
-                        "order_id INTEGER PRIMARY KEY AUTOINCREMENT, " +
-                        "customer_email TEXT NOT NULL, " +
-                        "order_date TEXT NOT NULL, " +
-                        "order_details TEXT NOT NULL, " +
-                        "total DOUBLE NOT NULL);");
-            }
+            // Add the is_active column to FoodDish if it does not already exist.
+            addColumnIfMissing(db, DB_TABLE1, "is_active", "INTEGER DEFAULT 1");
 
-            // Ensure customer order history exists for users upgrading an existing database.
+            // Add the is_active column to Restaurant if it does not already exist.
+            addColumnIfMissing(db, "Restaurant", "is_active", "INTEGER DEFAULT 1");
+
+            // Create Customers table for registered customer accounts.
+            db.execSQL("CREATE TABLE IF NOT EXISTS Customers (" +
+                    "customer_id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                    "customer_name TEXT NOT NULL, " +
+                    "customer_email TEXT NOT NULL UNIQUE, " +
+                    "password_salt TEXT NOT NULL, " +
+                    "password_hash TEXT NOT NULL);");
+
+            // Create CustomerOrders table.
             db.execSQL("CREATE TABLE IF NOT EXISTS CustomerOrders (" +
                     "order_id INTEGER PRIMARY KEY AUTOINCREMENT, " +
                     "customer_email TEXT NOT NULL, " +
@@ -255,8 +259,15 @@ public class FoodDishDatabaseManager {
                     "order_details TEXT NOT NULL, " +
                     "total DOUBLE NOT NULL);");
 
-            // run onCreate again to make sure every table exists and has the is_active column
-            onCreate(db);
+            // Rename the old customer_username column if necessary.
+            if (columnExists(db, "CustomerOrders", "customer_username")
+                    && !columnExists(db, "CustomerOrders", "customer_email")) {
+                db.execSQL("ALTER TABLE CustomerOrders " +
+                        "RENAME COLUMN customer_username TO customer_email");
+            }
+
+            // Seed missing sample records after the required columns exist.
+            DatabaseSeeder.seedDatabase(db);
         }
 
         // To check whether a column already exists before adding it

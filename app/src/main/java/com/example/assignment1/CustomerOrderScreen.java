@@ -62,6 +62,14 @@ public class CustomerOrderScreen extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Check that a customer is logged in before allowing access to the menu.
+        if (!CustomerSession.isLoggedIn(this)) {
+            Intent loginIntent = new Intent(CustomerOrderScreen.this, LoginScreen.class);
+            loginIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(loginIntent);
+            finish();
+            return;
+        }
         setContentView(R.layout.activity_customer_order_screen);
 
         // use the toolbar as the action bar so the menu appears.
@@ -70,6 +78,9 @@ public class CustomerOrderScreen extends AppCompatActivity {
         if (getSupportActionBar() != null) {
             getSupportActionBar().setDisplayShowTitleEnabled(false);
         }
+        // display the logged in customer's name in the toolbar.
+        TextView toolbarGreeting = findViewById(R.id.customerToolbarGreeting);
+        toolbarGreeting.setText("Hi " + CustomerSession.getCustomerName(this));
 
         // link the dish container and the cart summary text from the layout
         menuContainer = findViewById(R.id.menuContainer);
@@ -141,6 +152,7 @@ public class CustomerOrderScreen extends AppCompatActivity {
             finish();
             return true;
         } else if (id == R.id.customerLogout) { // Logout: go to the login screen and clear all earlier screens
+            CustomerSession.logout(this);
             Intent nextIntent = new Intent(CustomerOrderScreen.this, LoginScreen.class);
             nextIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
             startActivity(nextIntent);
@@ -1071,7 +1083,7 @@ public class CustomerOrderScreen extends AppCompatActivity {
 
         // save the order for the 'customer' account; -1 means saving failed
         long savedOrder = restaurantDatabase.saveCustomerOrder(
-                "customer",
+                CustomerSession.getCustomerEmail(this),
                 orderDate,
                 orderDetails.toString(),
                 orderTotal

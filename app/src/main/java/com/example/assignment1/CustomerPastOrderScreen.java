@@ -19,6 +19,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import com.bumptech.glide.Glide;
+import android.content.Intent;
 
 public class CustomerPastOrderScreen extends AppCompatActivity {
 
@@ -30,6 +31,16 @@ public class CustomerPastOrderScreen extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        // Check that a customer is logged in before showing past orders.
+        if (!CustomerSession.isLoggedIn(this)) {
+            Intent intent = new Intent(CustomerPastOrderScreen.this, LoginScreen.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+            finish();
+            return;
+        }
+
         setContentView(R.layout.activity_customer_past_order_screen);
 
         ordersContainer = findViewById(R.id.ordersContainer);
@@ -44,7 +55,9 @@ public class CustomerPastOrderScreen extends AppCompatActivity {
     // Retrieve and display the logged in customer's previous orders
     private void displayOrders() {
         // get the saved orders for the 'customer' account, newest first
-        ArrayList<String> orders = databaseManager.retrieveCustomerOrders("customer");
+        // each customer sees their own order
+        ArrayList<String> orders = databaseManager.retrieveCustomerOrders(
+                CustomerSession.getCustomerEmail(this));
 
         // no orders yet
         if (orders.isEmpty()) {
