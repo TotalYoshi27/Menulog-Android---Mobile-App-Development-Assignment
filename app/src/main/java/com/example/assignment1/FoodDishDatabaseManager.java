@@ -10,7 +10,7 @@ import java.util.ArrayList;
 
 /*
     This file is responsible for reading, adding, updating and deleting records in the FoodDish
-    table.
+    table, and for finding a dish's image together with its restaurant's logo.
  */
 public class FoodDishDatabaseManager {
     public static final String DB_TABLE1 = AppDatabaseHelper.TABLE_FOOD_DISH;
@@ -211,6 +211,20 @@ public class FoodDishDatabaseManager {
                 null,
                 null
         );
+    }
+
+    // Retrieve a dish's image and its restaurant's logo by dish name.
+    public Cursor getDishAndRestaurantImages(String dishName) {
+        SQLiteDatabase readableDB = helper.getReadableDatabase();
+        // Join FoodDish to Restaurant (names matched ignoring case) to get the dish image, restaurant name and logo.
+        String query = "SELECT FoodDish.image_uri AS dish_image_uri, " +
+                "FoodDish.restaurant AS restaurant_name, " +
+                "Restaurant.image_uri AS restaurant_image_uri " +
+                "FROM FoodDish LEFT JOIN Restaurant " +
+                "ON LOWER(Restaurant.Name) = LOWER(FoodDish.restaurant) " +
+                "WHERE LOWER(FoodDish.dish_name) = LOWER(?) LIMIT 1";
+        // Run the query for the given dish name and return the result cursor.
+        return readableDB.rawQuery(query, new String[]{dishName});
     }
 
     // To delete Food/Dish records based on Food/Dish ID

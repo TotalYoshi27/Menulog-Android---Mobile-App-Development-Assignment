@@ -28,7 +28,8 @@ import android.content.Intent;
 public class CustomerPastOrderScreen extends AppCompatActivity {
 
     // Database access, and the container that holds the order cards
-    private RestaurantDatabaseManager databaseManager;
+    private OrderDatabaseManager databaseManager;
+    private FoodDishDatabaseManager foodDatabase;
     private LinearLayout ordersContainer;
 
     // Runs when the screen opens: links the views, sets up the Back button and shows the orders
@@ -52,7 +53,8 @@ public class CustomerPastOrderScreen extends AppCompatActivity {
         backButton.setOnClickListener(v -> finish()); // return to previous screen
 
         // open database
-        databaseManager = new RestaurantDatabaseManager(this);
+        databaseManager = new OrderDatabaseManager(this);
+        foodDatabase = new FoodDishDatabaseManager(this);
         displayOrders();
     }
 
@@ -117,7 +119,7 @@ public class CustomerPastOrderScreen extends AppCompatActivity {
             addDetail(card, details[1], 14, false);
         }
 
-        // dividor between heading and items
+        // divider between heading and items
         View divider = new View(this);
         divider.setBackgroundColor(Color.rgb(230, 230, 230));
         LinearLayout.LayoutParams dividerParams = new LinearLayout.LayoutParams(
@@ -231,7 +233,7 @@ public class CustomerPastOrderScreen extends AppCompatActivity {
     private void loadDishImage(ImageView imageView, String dishName) {
 
         // look up the dish and its restaurant by dish name
-        Cursor cursor = databaseManager.getDishAndRestaurantImages(dishName);
+        Cursor cursor = foodDatabase.getDishAndRestaurantImages(dishName);
         String imageUri = null;
 
         try {
@@ -260,7 +262,7 @@ public class CustomerPastOrderScreen extends AppCompatActivity {
     private void loadRestaurantLogo(ImageView imageView, String dishName) {
 
         // look up the dish and its restaurant by dish name
-        Cursor cursor = databaseManager.getDishAndRestaurantImages(dishName);
+        Cursor cursor = foodDatabase.getDishAndRestaurantImages(dishName);
 
         String imageUri = null;
 
@@ -299,7 +301,9 @@ public class CustomerPastOrderScreen extends AppCompatActivity {
         detail.setText(value);
         detail.setTextSize(textSize);
         detail.setTextColor(Color.rgb(65, 65, 65));
-        if (bold) detail.setTypeface(null, Typeface.BOLD);
+        if (bold) {
+            detail.setTypeface(null, Typeface.BOLD);
+        }
         detail.setPadding(0, dpToPx(4), 0, dpToPx(4));
         parent.addView(detail);
     }
@@ -309,10 +313,15 @@ public class CustomerPastOrderScreen extends AppCompatActivity {
         return (int) (dp * getResources().getDisplayMetrics().density);
     }
 
-    // Runs when the screen closes: release the database connection
+    // Runs when the screen closes: release both database connections
     @Override
     protected void onDestroy() {
-        if (databaseManager != null) databaseManager.close();
+        if (databaseManager != null) {
+            databaseManager.close();
+        }
+        if (foodDatabase != null) {
+            foodDatabase.close();
+        }
         super.onDestroy();
     }
 }

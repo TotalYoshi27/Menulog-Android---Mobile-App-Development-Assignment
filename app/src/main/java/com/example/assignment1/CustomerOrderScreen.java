@@ -34,6 +34,7 @@ import java.util.Date;
 import com.bumptech.glide.Glide;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
+
 /*
     This file is the customer ordering screen, it shows the available dishes, manages the cart, and
     reviews and saves the order.
@@ -45,6 +46,7 @@ public class CustomerOrderScreen extends AppCompatActivity {
     // Database managers used to read restaurants and food/dishes and to save the order.
     private FoodDishDatabaseManager foodDatabase;
     private RestaurantDatabaseManager restaurantDatabase;
+    private OrderDatabaseManager orderDatabase;
     // Restaurants keyed by lowercase ID and name (LinkedHashMap keeps insertion order - First In First Out).
     private final Map<String, RestaurantInfo> restaurants =
             new LinkedHashMap<>();
@@ -88,6 +90,7 @@ public class CustomerOrderScreen extends AppCompatActivity {
         // initialise the database managers.
         restaurantDatabase = new RestaurantDatabaseManager(this);
         foodDatabase = new FoodDishDatabaseManager(this);
+        orderDatabase = new OrderDatabaseManager(this);
 
         // load the restaurant and food records.
         loadRestaurants();
@@ -1081,7 +1084,7 @@ public class CustomerOrderScreen extends AppCompatActivity {
         ).format(new Date());
 
         // save the order for the 'customer' account; -1 means saving failed
-        long savedOrder = restaurantDatabase.saveCustomerOrder(
+        long savedOrder = orderDatabase.saveCustomerOrder(
                 CustomerSession.getCustomerEmail(this),
                 orderDate,
                 orderDetails.toString(),
@@ -1164,7 +1167,7 @@ public class CustomerOrderScreen extends AppCompatActivity {
         }
     }
 
-    // Runs when the screen closes: release both database connections.
+    // Runs when the screen closes: release all database connections.
     @Override
     protected void onDestroy() {
         if (foodDatabase != null) {
@@ -1172,6 +1175,9 @@ public class CustomerOrderScreen extends AppCompatActivity {
         }
         if (restaurantDatabase != null) {
             restaurantDatabase.close();
+        }
+        if (orderDatabase != null) {
+            orderDatabase.close();
         }
         super.onDestroy();
     }

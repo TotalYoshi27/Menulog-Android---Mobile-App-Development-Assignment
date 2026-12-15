@@ -10,7 +10,7 @@ import java.util.ArrayList;
 
 /*
     This file is responsible for reading, adding, updating and deleting records in the Restaurant
-    table, and for saving and retrieving customer orders.
+    table.
  */
 public class RestaurantDatabaseManager {
     public static final String DB_TABLE = AppDatabaseHelper.TABLE_RESTAURANT;
@@ -167,69 +167,6 @@ public class RestaurantDatabaseManager {
         }
         return rowsUpdated;
     }
-
-    // Save a confirmed customer order to the CustomerOrders table.
-    public long saveCustomerOrder(String customerEmail, String orderDate,
-                                  String orderDetails, double total) {
-        // open the database for writing
-        SQLiteDatabase writableDB = helper.getWritableDatabase();
-
-        // store the order's details as column value
-        ContentValues values = new ContentValues();
-        values.put("customer_email", customerEmail);
-        values.put("order_date", orderDate);
-        values.put("order_details", orderDetails);
-        values.put("total", total);
-
-        // insert the row and return its new row ID (-1 if it failed)
-        return writableDB.insert("CustomerOrders", null, values);
-    }
-
-    // Retrieve all saved orders for a customer, newest orders first.
-    public ArrayList<String> retrieveCustomerOrders(String customerEmail) {
-        ArrayList<String> orders = new ArrayList<>();
-        SQLiteDatabase readableDB = helper.getReadableDatabase();
-
-        // query (request for) every row, sorted by ID as a number in descending order (newest orders first)
-        Cursor cursor = readableDB.query(
-                "CustomerOrders", //
-                new String[]{"order_id", "order_date", "order_details", "total"},
-                "customer_email = ?",
-                new String[]{customerEmail},
-                null,
-                null,
-                "order_id DESC"
-        );
-
-        try { // try reading all the matching orders one by one.
-            while (cursor.moveToNext()) { // move to next order until no orders left
-                // grab order, date, items, and total from the current row
-                String order = "Order #" + cursor.getInt(0)
-                        + "\nDate: " + cursor.getString(1)
-                        + "\nItems: " + cursor.getString(2)
-                        + "\nTotal: $" + String.format(java.util.Locale.getDefault(), "%.2f", cursor.getDouble(3));
-                orders.add(order); // convert row into multi-line text block and add it to the orders list.
-            }
-        } finally {
-            cursor.close();
-        }
-        return orders;
-    }
-
-    // Retrieve the dish image and its restaurant logo for displaying past orders.
-    public Cursor getDishAndRestaurantImages(String dishName) {
-        SQLiteDatabase readableDB = helper.getReadableDatabase();
-        // Join FoodDish to Restaurant (names matched ignoring case) to get the dish image, restaurant name and logo.
-        String query = "SELECT FoodDish.image_uri AS dish_image_uri, " +
-                "FoodDish.restaurant AS restaurant_name, " +
-                "Restaurant.image_uri AS restaurant_image_uri " +
-                "FROM FoodDish LEFT JOIN Restaurant " +
-                "ON LOWER(Restaurant.Name) = LOWER(FoodDish.restaurant) " +
-                "WHERE LOWER(FoodDish.dish_name) = LOWER(?) LIMIT 1";
-        // Run the query for the given dish name and return the result cursor.
-        return readableDB.rawQuery(query, new String[]{dishName});
-    }
-
 
     // Mark a restaurant as active (1) or inactive (0).
     public int setRestaurantActive(String id, boolean active) {
