@@ -41,17 +41,21 @@ public class UserDatabaseManager {
         helper.close();
     }
 
-    // Register a new customer account
+    // Register a new customer account; returns true if it was saved, false if anything failed
     public boolean registerCustomer(String name, String email, String password) {
+
+        // try the registration steps; if any of them throws an error, jump to a catch block below
         try {
+            // create a new random salt for this customer's password
             String salt = PasswordHasher.newSalt();
 
+            // bundle account details into object
             ContentValues values = new ContentValues();
             values.put("name", name);
             values.put("email", email);
             values.put("password_salt", salt);
             values.put("password_hash", PasswordHasher.hash(password, salt));
-            values.put("role", AppDatabaseHelper.ROLE_CUSTOMER);
+            values.put("role", AppDatabaseHelper.ROLE_CUSTOMER); // newly registered accounts are for customers only
 
             // prevents duplicate email address - unique user
             helper.getWritableDatabase().insertOrThrow(AppDatabaseHelper.TABLE_USERS, null, values);

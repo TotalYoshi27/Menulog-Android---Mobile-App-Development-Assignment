@@ -19,11 +19,13 @@ import java.util.ArrayList;
     them all.
  */
 public class AdminViewRestaurant extends Fragment {
-    // Declare Variables
-    private RestaurantDatabaseManager mydManger;
+    // UI variables (linked to the layout):
     private TextView displayMessage;
-    RecyclerView RestaurantRecord;
+    RecyclerView RestaurantRecord; // the scrolling list of records
     private Button clearRecords;
+
+    // Database manager:
+    private RestaurantDatabaseManager mydManger;
 
     // The restaurant records, as 'id|name|style|location|minimum' strings, shown in the list.
     ArrayList<String> tableContent;
@@ -32,10 +34,10 @@ public class AdminViewRestaurant extends Fragment {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
     }
+
     // To view Restaurant Table
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
-                             Bundle savedInstanceState) {
+    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         // Inflate the layout for this fragment
         View manageView = inflater.inflate(R.layout.fragment_admin_view_restaurant, container, false);
         mydManger = new RestaurantDatabaseManager(getActivity());
@@ -58,7 +60,8 @@ public class AdminViewRestaurant extends Fragment {
         RestaurantRecord.setLayoutManager(new LinearLayoutManager(getActivity()));
         RestaurantRecord.setAdapter(recordAdapter);
         // draw a divider line between rows
-        RestaurantRecord.addItemDecoration(new DividerItemDecoration(getActivity(), DividerItemDecoration.VERTICAL));
+        RestaurantRecord.addItemDecoration(new DividerItemDecoration(getActivity(),
+                DividerItemDecoration.VERTICAL));
 
         // to clear records of Restaurant
         clearRecords.setOnClickListener(v -> {

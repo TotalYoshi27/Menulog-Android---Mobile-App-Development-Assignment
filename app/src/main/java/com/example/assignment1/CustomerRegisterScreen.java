@@ -13,9 +13,11 @@ import java.util.Locale;
 /*
     This file is the screen where a new customer creates an account.
  */
-public class RegisterCustomerScreen extends AppCompatActivity {
-
+public class CustomerRegisterScreen extends AppCompatActivity {
+    // UI variables (linked to the layout):
     private EditText nameEdit, emailEdit, passwordEdit, confirmPasswordEdit;
+
+    // Database manager:
     private UserDatabaseManager databaseManager;
 
     @Override
@@ -86,7 +88,7 @@ public class RegisterCustomerScreen extends AppCompatActivity {
                     Toast.LENGTH_LONG).show();
 
             Intent intent = new Intent(
-                    RegisterCustomerScreen.this, LoginScreen.class);
+                    CustomerRegisterScreen.this, LoginScreen.class);
             intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
             startActivity(intent);
             finish();

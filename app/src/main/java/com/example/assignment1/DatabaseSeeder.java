@@ -12,18 +12,9 @@ public class DatabaseSeeder {
 
     private static final String TAG = "DatabaseSeeder";
     private static final String DRAWABLE_LINK = "android.resource://com.example.assignment1/drawable/";
-
-    /*
-        Sample login details. Only the salted PBKDF2-HMAC-SHA256 hashes are stored, never the passwords.
-        Demo logins for testing:
-            Admin     admin@menulog.com     /  Admin@1234
-            Customer  customer@menulog.com  /  Customer@1234
-        To use different details, run tools/generate_seed_hash.py and paste the new salt and hash here.
-     */
     private static final String ADMIN_EMAIL = "admin@gmail.com";
     private static final String ADMIN_SALT = "HxGEgDD1ZzP7Ma1vTltxtQ==";
     private static final String ADMIN_HASH = "fypGMtr0JxakL5NnbTQ5bnfh2bMkkKzxg7c+oNkL3iY=";
-
     private static final String CUSTOMER_EMAIL = "customer@gmail.com";
     private static final String CUSTOMER_SALT = "GOTiHfv8nCp8Qy2vjE+M0g==";
     private static final String CUSTOMER_HASH = "Oiw3N1ekn4TJ/RHGZ/zyTRFDFgjwRV8Yxl0bNiWRvJs=";
@@ -88,7 +79,7 @@ public class DatabaseSeeder {
                 "Fast",
                 "Bikini Bottom",
                 4.00,
-                true, // active: visible to customers
+                true,
                 drawableLink("krusty_krab_logo")
         );
 
@@ -99,7 +90,7 @@ public class DatabaseSeeder {
                 "Salad",
                 "Narellan",
                 3.00,
-                true, // active: visible to customers
+                true,
                 drawableLink("woolies_logo")
         );
 
@@ -110,7 +101,7 @@ public class DatabaseSeeder {
                 "Thai",
                 "Gregory Hills",
                 14.00,
-                true, // active: visible to customers
+                true,
                 drawableLink("thai_paragon_logo")
         );
 
@@ -121,7 +112,7 @@ public class DatabaseSeeder {
                 "Fast Food",
                 "Sydney",
                 3.00,
-                false, // inactive: hidden from customers until the admin activates it
+                false,
                 drawableLink("coles_logo")
         );
     }
@@ -136,7 +127,7 @@ public class DatabaseSeeder {
                 "Krusty Krab",
                 "Beef patty, lettuce, tomato, cheese and burger sauce",
                 4.00,
-                true, // active: visible to customers
+                true,
                 drawableLink("krabby_patty")
         );
 
@@ -147,7 +138,7 @@ public class DatabaseSeeder {
                 "Woolworths",
                 "Cucumber, tomato and salad dressing",
                 3.00,
-                true, // active: visible to customers
+                true,
                 drawableLink("cucumber_tomato_salad")
         );
 
@@ -158,7 +149,7 @@ public class DatabaseSeeder {
                 "Thai Paragon",
                 "Rice, chilli, basil, vegetables and egg",
                 19.10,
-                true, // active: visible to customers
+                true,
                 drawableLink("chilli_basil_fried_rice")
         );
 
@@ -169,7 +160,7 @@ public class DatabaseSeeder {
                 "Coles",
                 "Chicken, pasta, tomato and herbs",
                 3.50,
-                false, // inactive: hidden from customers until the admin activates it
+                false,
                 drawableLink("chicken_tomato_pasta")
         );
 
@@ -180,7 +171,7 @@ public class DatabaseSeeder {
                 "Thai Paragon",
                 "Rice noodles, Pad Thai sauce, Egg, tofu, Bean sprouts, onions & peanuts",
                 23.90,
-                false, // inactive: hidden from customers until the admin activates it
+                false,
                 drawableLink("pad_thai")
         );
     }

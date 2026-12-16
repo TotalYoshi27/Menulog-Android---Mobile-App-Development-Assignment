@@ -27,23 +27,27 @@ import com.bumptech.glide.Glide;
  */
 public class AdminEditFoodDish extends Fragment {
 
-    // Declare Variables
-    private FoodDishDatabaseManager FoodDishDatabase;
+    // UI variables (linked to the layout):
     private TextView response;
+
+        // food/dish ID, Dish Name, Restaurant Name, Ingredients, Price
     private EditText id, dn, res, ingredients, price;
     private Button edit, delete, backButton;
     private Button selectImageButton;
     private ImageView foodDishImage;
 
-    // To store the existing and selected Food/Dish image
+        // switch that makes the food/dish active (visible to customers) or inactive
+    private androidx.appcompat.widget.SwitchCompat activeSwitch;
+
+    // Database manager:
+    private FoodDishDatabaseManager FoodDishDatabase;
+
+    // To store the existing and selected Food/Dish image:
     private String existingImageUri;
     private Uri selectedImageUri;
 
-    // To select an image from the device from launcher
+    // To select an image from the device from launcher:
     private ActivityResultLauncher<String[]> imagePicker;
-
-    // switch that makes the food/dish active (visible to customers) or inactive
-    private androidx.appcompat.widget.SwitchCompat activeSwitch;
 
     // Runs when fragment is created
     @Override
@@ -227,7 +231,6 @@ public class AdminEditFoodDish extends Fragment {
             }
 
             cursor.close();
-
         } else {
 
             Toast.makeText(
@@ -268,9 +271,10 @@ public class AdminEditFoodDish extends Fragment {
             return;  // Input failed: empty fields
         }
 
-        double dishPrice;
+        double dishPrice; // store price inputted
 
         try {
+            // convert price text inputted to double, to validate
             dishPrice = Double.parseDouble(priceText);
             if (dishPrice < 0) {
                 Toast.makeText(
@@ -294,9 +298,15 @@ public class AdminEditFoodDish extends Fragment {
             Use the newly selected image if one was chosen.
             Otherwise, keep the existing food/dish image.
         */
-        String imageUri = selectedImageUri != null
-                ? selectedImageUri.toString()
-                : existingImageUri;
+        String imageUri;
+
+        if (selectedImageUri != null) {
+            // the admin picked a new image, so save that one
+            imageUri = selectedImageUri.toString();
+        } else {
+            // no new image was picked, so keep the existing one
+            imageUri = existingImageUri;
+        }
 
         // Save the changes; the result is how many rows were updated
         int rowsUpdated = FoodDishDatabase.updateFoodDishRows(

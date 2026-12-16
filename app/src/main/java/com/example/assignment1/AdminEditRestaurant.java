@@ -26,22 +26,26 @@ import com.bumptech.glide.Glide;
  */
 public class AdminEditRestaurant extends Fragment {
 
-    // Declare Variables
-    private RestaurantDatabaseManager ResDatabase;
+    // UI variables (linked to the layout):
     private TextView response;
+
+        // Restaurant Id, Name, Food Style, Location, Min Order Cost
     private EditText id, n, sf, loc, moc;
     private Button edit, delete, backButton;
-    private ImageView restaurantImage;
     private Button selectRestaurantImageButton;
+    private ImageView restaurantImage;
 
-    // switch that makes the restaurant active (visible to customers) or inactive
+        // switch that makes the restaurant active (visible to customers) or inactive
     private androidx.appcompat.widget.SwitchCompat activeSwitch;
 
-    // To store the existing and selected Restaurant image
+    // Database manager:
+    private RestaurantDatabaseManager ResDatabase;
+
+    // To store the existing and selected Restaurant image:
     private Uri selectedImageUri;
     private String existingImageUri;
 
-    // To select an image from the device from launcher
+    // To select an image from the device from launcher:
     private ActivityResultLauncher<String[]> imagePicker;
 
     // Runs when fragment is created
@@ -270,9 +274,10 @@ public class AdminEditRestaurant extends Fragment {
             return; // Input failed: empty fields
         }
 
-        double minOrderCharge;
+        double minOrderCharge; // store minOrderCharge
 
         try {
+            // convert inputted text to double
             minOrderCharge = Double.parseDouble(minOrderChargeText);
             if (minOrderCharge < 0) {
                 Toast.makeText(
@@ -295,9 +300,15 @@ public class AdminEditRestaurant extends Fragment {
             Use the newly selected image if one was chosen.
             Otherwise, keep the existing restaurant image.
         */
-        String imageUri = selectedImageUri != null
-                ? selectedImageUri.toString()
-                : existingImageUri;
+        String imageUri;
+
+        if (selectedImageUri != null) {
+            // the admin picked a new image, so save that one
+            imageUri = selectedImageUri.toString();
+        } else {
+            // no new image was picked, so keep the existing one
+            imageUri = existingImageUri;
+        }
 
         // Save the changes; the result is how many rows were updated
         int rowsUpdated = ResDatabase.updateRowsRestaurant(

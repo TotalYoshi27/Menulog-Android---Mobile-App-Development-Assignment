@@ -40,22 +40,24 @@ import com.google.android.material.bottomsheet.BottomSheetDialog;
     reviews and saves the order.
  */
 public class CustomerOrderScreen extends AppCompatActivity {
+    // UI variables (linked to the layout):
     private LinearLayout menuContainer; // the container that holds the dish cards
     private TextView cartSummary; // the container that holds text that shows the cart summary
 
-    // Database managers used to read restaurants and food/dishes and to save the order.
+    // Database managers used to read restaurants and food/dishes and to save the order:
     private FoodDishDatabaseManager foodDatabase;
     private RestaurantDatabaseManager restaurantDatabase;
     private OrderDatabaseManager orderDatabase;
-    // Restaurants keyed by lowercase ID and name (LinkedHashMap keeps insertion order - First In First Out).
+
+    // Restaurants keyed by lowercase ID and name (LinkedHashMap keeps insertion order - First In First Out):
     private final Map<String, RestaurantInfo> restaurants =
             new LinkedHashMap<>();
 
-    // The customer's cart, keyed by dish ID.
+    // The customer's cart, keyed by dish ID:
     private final Map<String, CartItem> cart =
             new LinkedHashMap<>();
 
-    // Quantity labels on the menu cards, keyed by dish ID, so the order summary can keep them up to date.
+    // Quantity labels on the menu cards, keyed by dish ID, so the order summary can keep them up to date:
     private final Map<String, TextView> quantityLabels =
             new HashMap<>();
 
@@ -165,7 +167,6 @@ public class CustomerOrderScreen extends AppCompatActivity {
             startActivity(nextIntent);
             return true;
         }
-
         return super.onOptionsItemSelected(item);
     }
 
@@ -410,13 +411,13 @@ public class CustomerOrderScreen extends AppCompatActivity {
         TextView restaurantNameText = new TextView(this);
 
         // show the restaurant name, or 'Unknown restaurant' / the raw reference if it was not found
-        restaurantNameText.setText(
-                restaurant != null
-                        ? restaurant.name
-                        : (restaurantReference == null
-                        ? "Unknown restaurant"
-                        : restaurantReference)
-        );
+        if (restaurant != null) {
+            restaurantNameText.setText(restaurant.name);
+        } else if (restaurantReference == null) {
+            restaurantNameText.setText("Unknown restaurant");
+        } else {
+            restaurantNameText.setText(restaurantReference);
+        }
 
         restaurantNameText.setTextSize(13);
         restaurantNameText.setTextColor(Color.rgb(65, 65, 65));
@@ -537,19 +538,17 @@ public class CustomerOrderScreen extends AppCompatActivity {
             // find this dish in the cart if it is already there
             CartItem item = cart.get(dishID);
 
-            // first time this dish is added: create a new cart entry
+            // use the restaurant's name if it was found, otherwise the text saved on the dish
+            String restaurantName;
+            if (restaurant == null) {
+                restaurantName = restaurantReference;
+            } else {
+                restaurantName = restaurant.name;
+            }
+
+            // first time this dish is added: create a new cart entry and store it under the dish ID
             if (item == null) {
-
-                item = new CartItem(
-                        dishID,
-                        dishName,
-                        restaurant == null
-                                ? restaurantReference
-                                : restaurant.name,
-                        price,
-                        dishImageUri
-                );
-
+                item = new CartItem(dishID, dishName, restaurantName, price, dishImageUri);
                 cart.put(dishID, item);
             }
 
@@ -615,9 +614,12 @@ public class CustomerOrderScreen extends AppCompatActivity {
         totalItems = 0;
 
         // add up price x quantity and the item count for every cart entry
+        // go through every item in the cart
         for (CartItem item : cart.values()) {
 
+            // add this dish's price x quantity to the order total
             orderTotal += item.price * item.quantity;
+            // add this dish's quantity to the total number of items
             totalItems += item.quantity;
         }
 
@@ -719,6 +721,7 @@ public class CustomerOrderScreen extends AppCompatActivity {
         Runnable refreshTotals = () -> {
             String totalAsText = String.format(Locale.getDefault(), "$%.2f", orderTotal);
 
+            // show "1 item" or "2 items" depending on how many are in the order
             itemCountText.setText(totalItems + (totalItems == 1 ? " item" : " items"));
             subtotalValue.setText(totalAsText);
             totalValue.setText(totalAsText);
@@ -1067,11 +1070,14 @@ public class CustomerOrderScreen extends AppCompatActivity {
         // build text like 'Dish x2, Other Dish x1' to store with the order
         StringBuilder orderDetails = new StringBuilder();
 
+        // go through every item in the cart
         for (CartItem item : cart.values()) {
+            // add a comma and space before this item, unless it is the first one
             if (orderDetails.length() > 0) {
                 orderDetails.append(", ");
             }
 
+            // add the dish name and quantity, e.g. "Krabby Patty x2"
             orderDetails.append(item.dishName)
                     .append(" x")
                     .append(item.quantity);

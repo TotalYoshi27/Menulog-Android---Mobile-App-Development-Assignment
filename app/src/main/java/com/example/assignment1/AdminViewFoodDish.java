@@ -20,11 +20,13 @@ import java.util.ArrayList;
     them all.
  */
 public class AdminViewFoodDish extends Fragment {
-    // Declare Variables
-    private FoodDishDatabaseManager mydManger;
+    // UI variables (linked to the layout):
     private TextView displayMessage;
-    RecyclerView FoodDishRecord;
+    RecyclerView FoodDishRecord; // the scrolling list of records
     private Button clearRecords;
+
+    // Database manager:
+    private FoodDishDatabaseManager mydManger;
 
     // The food/dish records, as 'id|name|restaurant|ingredients|price' strings, shown in the list.
     ArrayList<String> tableContent;

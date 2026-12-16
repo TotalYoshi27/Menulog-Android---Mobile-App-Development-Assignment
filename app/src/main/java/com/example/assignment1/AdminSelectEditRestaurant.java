@@ -24,11 +24,15 @@ import android.widget.Toast;
  */
 public class AdminSelectEditRestaurant extends Fragment {
 
-    // Declare variables
-    private Spinner restaurantSpinner;
-    private List<String> restaurantID;
+    // UI variables (linked to the layout):
+    private Spinner restaurantSpinner; // dropdown of restaurant IDs
+    private Button editRestaurantButton, backToViewResButton;
+
+    // Database manager:
     private RestaurantDatabaseManager mydManager;
-    private Button editRestaurantButton, backToViewResButton;;
+
+    // The restaurant IDs shown in the dropdown:
+    private List<String> restaurantID;
 
     // Builds the screen: fills the dropdown with restaurant IDs and sets up the Edit and Back buttons
     @Override
@@ -115,7 +119,6 @@ public class AdminSelectEditRestaurant extends Fragment {
                 fragmentTransaction.commit(); // save the changes
             }
         });
-
         // return the finished view back to Android to display
         return editView;
     }

@@ -24,11 +24,15 @@ import java.util.List;
  */
 public class AdminSelectEditFoodDish extends Fragment {
 
-    // Declare variables
-    private Spinner foodDishSpinner;
-    private List<String> foodDishID;
-    private FoodDishDatabaseManager mydManager;
+    // UI variables (linked to the layout):
+    private Spinner foodDishSpinner; // dropdown of food/dish IDs
     private Button editFoodDishButton, backToViewFoodDishButton;
+
+    // Database manager:
+    private FoodDishDatabaseManager mydManager;
+
+    // The food/dish IDs shown in the dropdown:
+    private List<String> foodDishID;
 
     // Builds the screen: fills the dropdown with food/dish IDs and sets up the Edit and Back buttons
     @Override
@@ -140,7 +144,6 @@ public class AdminSelectEditFoodDish extends Fragment {
                 fragmentTransaction.commit();
             }
         });
-
         // return the finished view back to Android to display
         return editView;
     }

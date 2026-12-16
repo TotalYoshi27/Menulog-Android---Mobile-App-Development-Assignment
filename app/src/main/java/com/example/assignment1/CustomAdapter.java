@@ -54,9 +54,13 @@ public class CustomAdapter extends RecyclerView.Adapter<CustomAdapter.MyViewHold
         // show the status, green for Active and red for Inactive
         String status = getColumn(columns, 5);
         holder.statusText.setText(status);
-        holder.statusText.setTextColor("Active".equals(status)
-                ? Color.rgb(46, 125, 50)
-                : Color.rgb(198, 40, 40));
+        if ("Active".equals(status)) {
+            // active records are shown in green
+            holder.statusText.setTextColor(Color.rgb(46, 125, 50));
+        } else {
+            // inactive records are shown in red
+            holder.statusText.setTextColor(Color.rgb(198, 40, 40));
+        }
 
         //on click
         holder.itemView.setOnClickListener(v -> {

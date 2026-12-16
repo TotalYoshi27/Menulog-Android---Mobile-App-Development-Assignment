@@ -18,11 +18,12 @@ import java.util.regex.Pattern;
  */
 public class LoginScreen extends AppCompatActivity {
 
-    // UI controls: the email box, password box, login button, create account button
+    // UI variables (linked to the layout):
     private EditText emailEdit, passwordEdit;
     private Button login;
-
     private Button createAccount;
+
+    // Database manager:
     private UserDatabaseManager userManager;
 
     // Email rules: the email must be a valid email address, such as name@example.com
@@ -70,7 +71,7 @@ public class LoginScreen extends AppCompatActivity {
 
         // Open the customer registration screen.
         createAccount.setOnClickListener(v -> {
-            Intent intent = new Intent(LoginScreen.this, RegisterCustomerScreen.class);
+            Intent intent = new Intent(LoginScreen.this, CustomerRegisterScreen.class);
             startActivity(intent);
         });
 
@@ -149,9 +150,24 @@ public class LoginScreen extends AppCompatActivity {
 
     // Checks the email is a valid email address (for example name@example.com)
     static boolean isValidEmail(String email) {
-        return email != null
-                && email.length() <= MAX_EMAIL_LENGTH
-                && EMAIL_PATTERN.matcher(email).matches();
+
+        // an email that was never entered (null) is not valid
+        if (email == null) {
+            return false;
+        }
+
+        // an email longer than the maximum allowed length (254 characters) is not valid
+        if (email.length() > MAX_EMAIL_LENGTH) {
+            return false;
+        }
+
+        // the whole email must match the allowed email pattern, e.g. name@example.com
+        if (!EMAIL_PATTERN.matcher(email).matches()) {
+            return false;
+        }
+
+        // it passed all three checks, so the email is valid
+        return true;
     }
 
     // Checks the password is the right length and only uses letters, numbers and allowed symbols
@@ -171,7 +187,6 @@ public class LoginScreen extends AppCompatActivity {
             dstart - the position in dest where the new text will be inserted
             dend - what existing text will be replaced in dest
              */
-
 
             StringBuilder allowed = new StringBuilder();
 

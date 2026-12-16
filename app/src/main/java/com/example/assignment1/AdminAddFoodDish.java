@@ -24,18 +24,22 @@ import android.widget.Toast;
  */
 public class AdminAddFoodDish extends Fragment {
 
-    // Declare variables
-    private FoodDishDatabaseManager mydManager1;
+    // UI variables (linked to the layout):
     private TextView response;
+
+        // fooddish ID, FoodDish Name, Restaurant Name, Ingredients, Price
     private EditText id, name, resName, ingred, price;
     private Button addButton, backButton;
     private Button selectImageButton;
     private ImageView foodDishImage;
 
-    // To store the selected food/dish image
+    // Database manager:
+    private FoodDishDatabaseManager mydManager1;
+
+    // To store the selected food/dish image:
     private Uri selectedImageUri;
 
-    // To select an image from the device
+    // To select an image from the device:
     private ActivityResultLauncher<String[]> imagePicker;
 
     @Override
@@ -191,7 +195,6 @@ public class AdminAddFoodDish extends Fragment {
                     foodDishImage.setImageResource(
                             android.R.drawable.ic_menu_gallery
                     );
-
                 } else {
 
                     // Insert failed (for example a duplicate ID): tell the user
@@ -201,9 +204,7 @@ public class AdminAddFoodDish extends Fragment {
                             Toast.LENGTH_SHORT
                     ).show();
                 }
-
             } catch (NumberFormatException e) {
-
                 // The price was not a valid number: tell the user
                 Toast.makeText(
                         getContext(),
@@ -220,6 +221,7 @@ public class AdminAddFoodDish extends Fragment {
         backButton.setOnClickListener(v ->
                 requireActivity().getSupportFragmentManager().popBackStack()
         );
+
         // return the finished form back to Android to display
         return addViewFoodDish;
     }

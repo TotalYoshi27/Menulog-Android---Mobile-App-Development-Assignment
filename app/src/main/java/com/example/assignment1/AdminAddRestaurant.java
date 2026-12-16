@@ -23,16 +23,22 @@ import android.widget.Toast;
  */
 public class AdminAddRestaurant extends Fragment {
 
-    // Declare variables
-    private RestaurantDatabaseManager mydManager;
+    // UI variables (linked to the layout):
     private TextView response;
+
+        // restaurant ID, Name, Food Style, Location, Minimum Order Charge
     private EditText id, n, sf, loc, moc;
     private Button addButton, backButton;
-
-    // Variables for restaurant image
-    private ImageView restaurantImage;
     private Button selectRestaurantImageButton;
+    private ImageView restaurantImage;
+
+    // Database manager:
+    private RestaurantDatabaseManager mydManager;
+
+    // To store the selected restaurant image:
     private Uri selectedImageUri;
+
+    // To select an image from the device:
     private ActivityResultLauncher<String[]> imagePicker;
 
     @Override
@@ -155,7 +161,6 @@ public class AdminAddRestaurant extends Fragment {
 
                     return; // returns toast statement - negative charge
                 }
-
             } catch (NumberFormatException e) {
                 // the text was not a valid number: tell the user and stop
 

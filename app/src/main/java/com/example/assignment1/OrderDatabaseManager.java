@@ -25,8 +25,8 @@ public class OrderDatabaseManager {
     }
 
     // Save a confirmed customer order to the CustomerOrders table.
-    public long saveCustomerOrder(String customerEmail, String orderDate,
-                                  String orderDetails, double total) {
+    public long saveCustomerOrder(String customerEmail, String orderDate, String orderDetails,
+                                  double total) {
         // open the database for writing
         SQLiteDatabase writableDB = helper.getWritableDatabase();
 

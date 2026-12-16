@@ -27,10 +27,15 @@ import android.content.Intent;
  */
 public class CustomerPastOrderScreen extends AppCompatActivity {
 
-    // Database access, and the container that holds the order cards
+    // UI variables (linked to the layout):
+    private LinearLayout ordersContainer; // the container that holds the order cards
+
+    /*
+    Database managers (read the customer's orders, and each dish's price,
+        image and restaurant logo):
+     */
     private OrderDatabaseManager databaseManager;
     private FoodDishDatabaseManager foodDatabase;
-    private LinearLayout ordersContainer;
 
     // Runs when the screen opens: links the views, sets up the Back button and shows the orders
     @Override
@@ -76,7 +81,7 @@ public class CustomerPastOrderScreen extends AppCompatActivity {
             return;
         }
 
-        // create new card for successful order
+        // go through every saved order, and create a new card for successful order
         for (String order : orders) {
             addOrderCard(order);
         }
@@ -159,12 +164,18 @@ public class CustomerPastOrderScreen extends AppCompatActivity {
         Pattern itemPattern = Pattern.compile("(.+?)\\s+x(\\d+)", Pattern.CASE_INSENSITIVE);
 
         // test each item against the 'name xQuantity' pattern.
-        for (String savedItem : savedItems) {
+        for (String savedItem : savedItems) { // go through each saved Item
+
+            // check the item (with spaces trimmed off) against the 'name xQuantity' pattern
             Matcher matcher = itemPattern.matcher(savedItem.trim());
+
             // Matched: pull out the dish name and quantity and show a full dish row
             if (matcher.matches()) {
+                // group 1 is the dish name, e.g. "Krabby Patty"
                 String dishName = matcher.group(1).trim();
+                // group 2 is the quantity, e.g. "2"
                 String quantity = matcher.group(2);
+                // build the row with the dish image, name, quantity and price
                 addDishRow(card, dishName, quantity);
             } else {
                 // Did not match: just show the raw text
