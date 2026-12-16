@@ -12,12 +12,14 @@ import android.util.Log;
     the user and their role.
  */
 public class UserDatabaseManager {
+
+    // Tag used to label this file's messages in Logcat:
     private static final String TAG = "UserDatabase";
 
     public static class User {
         public final String name;
         public final String email;
-        public final String role;
+        public final String role; // admin or customer
 
         // Store the user's details when a User object is created.
         User(String name, String email, String role) {

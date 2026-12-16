@@ -15,6 +15,7 @@ import javax.crypto.spec.PBEKeySpec;
  */
 public final class PasswordHasher {
 
+    // Hashing settings: algorithm, number of repeats, hash length (bits) and salt length (bytes):
     private static final String ALGORITHM = "PBKDF2WithHmacSHA256";
     private static final int ITERATIONS = 120000;
     private static final int HASH_LENGTH_BITS = 256;

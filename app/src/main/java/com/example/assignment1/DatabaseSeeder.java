@@ -10,11 +10,18 @@ import android.util.Log;
  */
 public class DatabaseSeeder {
 
+    // Tag used to label this file's messages in Logcat:
     private static final String TAG = "DatabaseSeeder";
+
+    // Start of the link used to load images stored in the drawable folder:
     private static final String DRAWABLE_LINK = "android.resource://com.example.assignment1/drawable/";
+
+    // Seeded admin login:
     private static final String ADMIN_EMAIL = "admin@gmail.com";
     private static final String ADMIN_SALT = "HxGEgDD1ZzP7Ma1vTltxtQ==";
     private static final String ADMIN_HASH = "fypGMtr0JxakL5NnbTQ5bnfh2bMkkKzxg7c+oNkL3iY=";
+
+    // Seeded customer login:
     private static final String CUSTOMER_EMAIL = "customer@gmail.com";
     private static final String CUSTOMER_SALT = "GOTiHfv8nCp8Qy2vjE+M0g==";
     private static final String CUSTOMER_HASH = "Oiw3N1ekn4TJ/RHGZ/zyTRFDFgjwRV8Yxl0bNiWRvJs=";

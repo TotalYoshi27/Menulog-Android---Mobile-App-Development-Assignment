@@ -9,19 +9,21 @@ import android.database.sqlite.SQLiteOpenHelper;
  */
 public class AppDatabaseHelper extends SQLiteOpenHelper {
 
+    // Database name and version (raise the version to rebuild the tables):
     public static final String DB_NAME = "Assignment1Database";
     public static final int DB_VERSION = 12;
 
-    // Table names
+    // Database Table names:
     public static final String TABLE_RESTAURANT = "Restaurant";
     public static final String TABLE_FOOD_DISH = "FoodDish";
     public static final String TABLE_USERS = "Users";
     public static final String TABLE_ORDERS = "CustomerOrders";
 
-    // Roles stored in the Users table
+    // Roles stored in the Users table:
     public static final String ROLE_ADMIN = "ADMIN";
     public static final String ROLE_CUSTOMER = "CUSTOMER";
 
+    // SQL for Database Tables:
     private static final String CREATE_RESTAURANT = "CREATE TABLE IF NOT EXISTS " + TABLE_RESTAURANT +
             " (Restaurant_ID String PRIMARY KEY, Name TEXT, Style_Of_Food TEXT, Location TEXT, " +
             "Minimum_Order_Charge DOUBLE, image_uri TEXT, is_active INTEGER DEFAULT 1);";

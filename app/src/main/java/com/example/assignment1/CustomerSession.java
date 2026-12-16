@@ -10,6 +10,7 @@ import android.content.SharedPreferences;
  */
 public class CustomerSession {
 
+    // SharedPreferences file name and the keys used to save the logged-in customer:
     private static final String PREF_NAME = "CustomerSession";
     private static final String KEY_EMAIL = "customer_email";
     private static final String KEY_NAME = "customer_name";
