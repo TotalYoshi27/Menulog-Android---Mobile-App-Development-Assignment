@@ -3,44 +3,49 @@
 [![Android](https://img.shields.io/badge/Android-Application-3DDC84?logo=android&logoColor=white)](https://developer.android.com/)
 [![Java](https://img.shields.io/badge/Java-8-orange?logo=openjdk)](https://www.java.com/)
 [![SQLite](https://img.shields.io/badge/SQLite-Database-003B57?logo=sqlite)](https://www.sqlite.org/)
+[![Glide](https://img.shields.io/badge/Glide-4.16-blue)](https://github.com/bumptech/glide)
 [![Gradle](https://img.shields.io/badge/Gradle-8.2-02303A?logo=gradle)](https://gradle.org/)
 [![Android Studio](https://img.shields.io/badge/Android%20Studio-Development-3DDC84?logo=androidstudio)](https://developer.android.com/studio)
 
-The goal of this assignment is to design and develop a fully functional **Android food ordering application called MenuLog** that allows customers to browse restaurants, view available food dishes, create orders and access their previous orders, while administrators manage restaurant and food dish records.
+The goal of this assignment is to design and develop a fully functional Android food ordering application called MenuLog that allows customers to register, log in, browse restaurants, view available food dishes, create orders and access their previous orders, while administrators manage restaurant and food dish records.
 
-The application uses an SQLite database to store restaurant information, food dishes and customer orders. It provides separate interfaces for administrators and customers, with login authentication determining which features are available.
+This project builds upon a Mobile App Development assignment I completed at university in 2025, extending it with customer registration, hashed logins, a restructured database and improved admin and customer screens.
+
+The application uses a single SQLite database to store users, restaurant information, food dishes and customer orders. It provides separate interfaces for administrators and customers, with login authentication determining which features are available.
 
 ## Table of Contents
 
 1. [Application Overview](#application-overview)
-2. [Success Criteria](#success-criteria)
-3. [Requirements](#requirements)
-   1. [Home Screen](#home-screen)
-   2. [Login Screen](#login-screen)
-   3. [Customer Application](#customer-application)
-      1. [Customer Home Screen](#customer-home-screen)
-      2. [Restaurant and Food Ordering](#restaurant-and-food-ordering)
-      3. [Order Summary and Checkout](#order-summary-and-checkout)
-      4. [Past Orders](#past-orders)
-   4. [Admin Application](#admin-application)
-      1. [Admin Home Screen](#admin-home-screen)
-      2. [Restaurant Management](#restaurant-management)
-      3. [Food Dish Management](#food-dish-management)
-4. [Authentication](#authentication)
-5. [Database Integration](#database-integration)
-6. [Prerequisites](#prerequisites)
-7. [Installing the Project](#installing-the-project)
-8. [Running the Project](#running-the-project)
-9. [Database Setup](#database-setup)
-10. [Running Tests](#running-tests)
-11. [Project Structure](#project-structure)
+2. [Test Credentials](#test-credentials)
+3. [Success Criteria](#success-criteria)
+4. [Requirements](#requirements)
+    1. [Home Screen](#home-screen)
+    2. [Login Screen](#login-screen)
+    3. [Register Screen](#register-screen)
+    4. [Customer Application](#customer-application)
+        1. [Customer Home Screen](#customer-home-screen)
+        2. [Restaurant and Food Ordering](#restaurant-and-food-ordering)
+        3. [Order Summary and Checkout](#order-summary-and-checkout)
+        4. [Past Orders](#past-orders)
+    5. [Admin Application](#admin-application)
+        1. [Admin Home Screen](#admin-home-screen)
+        2. [Restaurant Management](#restaurant-management)
+        3. [Food Dish Management](#food-dish-management)
+5. [Authentication](#authentication)
+6. [Database Integration](#database-integration)
+7. [Prerequisites](#prerequisites)
+8. [Installing the Project](#installing-the-project)
+9. [Running the Project](#running-the-project)
+10. [Database Setup](#database-setup)
+11. [Running Tests](#running-tests)
+12. [Project Structure](#project-structure)
     1. [Application Source Code](#application-source-code)
     2. [Resources](#resources)
     3. [Database Classes](#database-classes)
     4. [Tests](#tests)
-12. [Database Schema](#database-schema)
-13. [Application Notes](#application-notes)
-14. [Final Notes](#final-notes)
+13. [Database Schema](#database-schema)
+14. [Application Notes](#application-notes)
+15. [Final Notes](#final-notes)
 
 ---
 
@@ -48,7 +53,7 @@ The application uses an SQLite database to store restaurant information, food di
 
 MenuLog is an Android food ordering application that provides two different user experiences:
 
-- **Customer:** Browse available restaurants and food dishes, select quantities, place orders and view previous purchases.
+- **Customer:** Register an account, browse available restaurants and food dishes, select quantities, place orders and view previous purchases.
 - **Administrator:** Manage restaurant and food dish records, including creating, viewing, updating, deleting and controlling their availability.
 
 The application uses Java for its application logic, XML for its user interface layouts and SQLite for persistent local data storage.
@@ -57,7 +62,8 @@ The application uses Java for its application logic, XML for its user interface 
 
 | Feature | Description |
 |---|---|
-| Login | Separate administrator and customer authentication |
+| Login | Separate administrator and customer authentication using hashed passwords |
+| Customer Registration | New customers can create an account from the login screen |
 | Restaurant Management | Create, view, update and delete restaurant records |
 | Food Dish Management | Create, view, update and delete food dish records |
 | Availability Management | Activate or deactivate restaurants and food dishes |
@@ -65,8 +71,19 @@ The application uses Java for its application logic, XML for its user interface 
 | Food Ordering | Browse food dishes and select quantities |
 | Order Summary | Review selected dishes, quantities and total cost |
 | Order Confirmation | Save confirmed orders into the database |
-| Past Orders | Retrieve and display previously placed customer orders |
+| Past Orders | Retrieve and display previously placed customer orders with quantity, price and total |
 | Image Support | Display restaurant logos and food dish images |
+
+---
+
+## Test Credentials
+
+These accounts are created by the database seeder (stored as salted hashes, never as plain text):
+
+- **Customer:** `customer@gmail.com` / `customer123`
+- **Admin:** `admin@gmail.com` / `admin123`
+
+New customer accounts can also be created from the **Register** option on the login screen.
 
 ---
 
@@ -75,6 +92,7 @@ The application uses Java for its application logic, XML for its user interface 
 - [ ] Application launches successfully on an Android emulator or compatible device.
 - [ ] All application screens are accessible through their navigation buttons.
 - [ ] Customers and administrators can log in using their respective credentials.
+- [ ] New customers can register an account and log in with it.
 - [ ] Customers can browse active restaurants and food dishes.
 - [ ] Customers can add multiple food dishes to an order.
 - [ ] Order quantities and total prices update correctly.
@@ -106,7 +124,18 @@ The application uses Java for its application logic, XML for its user interface 
 - [ ] Redirect administrators to the Admin Home Screen.
 - [ ] Redirect customers to the Customer Home Screen.
 - [ ] Display an error message when login credentials are incorrect.
-- [ ] Clear the password field after an unsuccessful login.
+- [ ] Provide navigation to the register screen.
+
+## REGISTER SCREEN
+
+- [ ] Provide name, email, password and confirm password input fields.
+- [ ] Validate that a name has been entered.
+- [ ] Validate the email address format.
+- [ ] Validate the password length and permitted characters.
+- [ ] Check that both passwords match.
+- [ ] Prevent registering an email address that already exists.
+- [ ] Save the new customer with a salted password hash.
+- [ ] Display a success or error message after submission.
 
 ---
 
@@ -115,6 +144,7 @@ The application uses Java for its application logic, XML for its user interface 
 ### CUSTOMER HOME SCREEN
 
 - [ ] Display the customer home screen after successful authentication.
+- [ ] Greet the customer by name and display the MenuLog logo.
 - [ ] Provide navigation to the food ordering screen.
 - [ ] Provide navigation to past orders.
 - [ ] Allow customers to log out.
@@ -164,7 +194,7 @@ The application uses Java for its application logic, XML for its user interface 
 - [ ] Display the order number.
 - [ ] Display the order date.
 - [ ] Display the food dishes included in each order.
-- [ ] Display individual dish quantities.
+- [ ] Display each dish's quantity and price (for example `2 x $12.50`) with the line total.
 - [ ] Display the total order price.
 - [ ] Display relevant food dish images and restaurant logos.
 
@@ -185,14 +215,13 @@ The application uses Java for its application logic, XML for its user interface 
 **View Restaurants**
 
 - [ ] Retrieve restaurant records from the SQLite database.
-- [ ] Display all restaurant records.
+- [ ] Display all restaurant records in a scrollable, centred table.
 - [ ] Display restaurant IDs.
 - [ ] Display restaurant names.
 - [ ] Display food styles.
 - [ ] Display restaurant locations.
-- [ ] Display minimum order charges.
+- [ ] Display minimum order charges (in $).
 - [ ] Display restaurant active/inactive status.
-- [ ] Display restaurant logos.
 - [ ] Allow administrators to view existing restaurant records.
 
 **Add Restaurants**
@@ -203,7 +232,7 @@ The application uses Java for its application logic, XML for its user interface 
 - [ ] Allow administrators to select food styles.
 - [ ] Allow administrators to enter restaurant locations.
 - [ ] Allow administrators to enter minimum order charges.
-- [ ] Allow administrators to provide restaurant image information.
+- [ ] Allow administrators to select a restaurant logo image from the device.
 - [ ] Validate minimum order charges.
 - [ ] Prevent negative minimum order charges.
 - [ ] Save new restaurant records to SQLite.
@@ -215,6 +244,7 @@ The application uses Java for its application logic, XML for its user interface 
 - [ ] Retrieve the selected restaurant's information.
 - [ ] Prepopulate the editing form with existing information.
 - [ ] Allow administrators to update restaurant details.
+- [ ] Allow administrators to switch a restaurant between active and inactive.
 - [ ] Save updated restaurant information to SQLite.
 - [ ] Display a success or error message.
 
@@ -237,14 +267,13 @@ The application uses Java for its application logic, XML for its user interface 
 **View Food Dishes**
 
 - [ ] Retrieve food dish records from the SQLite database.
-- [ ] Display all food dish records.
+- [ ] Display all food dish records in a scrollable, centred table.
 - [ ] Display food dish IDs.
 - [ ] Display food dish names.
 - [ ] Display associated restaurants.
 - [ ] Display main ingredients.
-- [ ] Display food dish prices.
+- [ ] Display food dish prices (in $).
 - [ ] Display active/inactive status.
-- [ ] Display food dish images.
 
 **Add Food Dishes**
 
@@ -254,7 +283,7 @@ The application uses Java for its application logic, XML for its user interface 
 - [ ] Allow administrators to select or enter associated restaurants.
 - [ ] Allow administrators to enter main ingredients.
 - [ ] Allow administrators to enter food dish prices.
-- [ ] Allow administrators to provide food dish image information.
+- [ ] Allow administrators to select a food dish image from the device.
 - [ ] Save new food dish records to SQLite.
 - [ ] Display a success or error message after submission.
 
@@ -264,6 +293,7 @@ The application uses Java for its application logic, XML for its user interface 
 - [ ] Retrieve the selected food dish information.
 - [ ] Prepopulate the editing form with existing information.
 - [ ] Allow administrators to update food dish details.
+- [ ] Allow administrators to switch a food dish between active and inactive.
 - [ ] Save updated food dish information to SQLite.
 - [ ] Display a success or error message.
 
@@ -287,19 +317,21 @@ The application uses Java for its application logic, XML for its user interface 
 
 The application provides separate login authentication for administrators and customers.
 
-Authentication is implemented locally within `LoginScreen.java`.
+Accounts are stored in the `Users` table of the SQLite database, with a `role` column (`ADMIN` or `CUSTOMER`) that decides which side of the app a user can open. Authentication is handled by `UserDatabaseManager.java` and `PasswordHasher.java`, and the login form is implemented in `LoginScreen.java`.
 
 ### Login Functionality
 
 - Email addresses are validated before authentication.
 - Passwords must contain between 8 and 32 characters.
-- Passwords support letters, numbers and permitted special characters.
+- Passwords support letters, numbers and permitted special characters (`! @ # $ % ^ & * ( ) _ + = . , ? -`) with no spaces.
 - Email addresses are compared without case sensitivity.
 - Passwords remain case-sensitive.
-- Credentials are stored as salted PBKDF2 hashes rather than plain-text values.
+- Passwords are stored as salted PBKDF2-HMAC-SHA256 hashes (120000 iterations, 16-byte random salt) rather than plain-text values.
+- Hashes are compared in constant time.
 - Successful administrator authentication opens `AdminMainScreen`.
 - Successful customer authentication opens `CustomerMainScreen`.
 - Incorrect credentials display an error message.
+- The logged-in customer's name and email are remembered with `CustomerSession` (SharedPreferences) until they log out.
 
 ### Authentication Navigation
 
@@ -310,7 +342,7 @@ Authentication is implemented locally within `LoginScreen.java`.
 
 Both user types have a logout option that returns them to the login screen and clears the previous application screens from the navigation stack.
 
-**Note:** Authentication currently uses predefined credentials stored as salted hashes in the application source code. It does not use a remote authentication service or a user registration system.
+**Note:** The admin and sample customer accounts are seeded as salted hashes by `DatabaseSeeder.java`. Customers can create their own accounts through `CustomerRegisterScreen.java`, but admin accounts can only be seeded. The application does not use a remote authentication service.
 
 ---
 
@@ -318,30 +350,38 @@ Both user types have a logout option that returns them to the login screen and c
 
 The application uses **SQLite** for local database storage.
 
-Database functionality is implemented using Android's `SQLiteOpenHelper` class.
+Database functionality is implemented using Android's `SQLiteOpenHelper` class in one shared helper, `AppDatabaseHelper.java`.
 
 The database is named:
 
 `Assignment1Database`
 
-The application uses two database manager classes:
+The application uses four database manager classes, which all share that one database file:
 
+- `UserDatabaseManager.java`
 - `RestaurantDatabaseManager.java`
 - `FoodDishDatabaseManager.java`
+- `OrderDatabaseManager.java`
 
-Both managers access the application's SQLite database and support database creation, reading, inserting, updating and deleting records.
+Each manager is responsible for one table and supports reading, inserting, updating and deleting its records.
 
 ### Database Tables
 
 | Table | Purpose |
 |---|---|
+| `Users` | Stores admin and customer accounts with hashed passwords |
 | `Restaurant` | Stores restaurant information |
 | `FoodDish` | Stores food dish information |
 | `CustomerOrders` | Stores confirmed customer orders |
 
 ### Database Seeding
 
-The `DatabaseSeeder.java` class automatically inserts sample restaurants and food dishes when the database is first created.
+The `DatabaseSeeder.java` class automatically inserts sample users, restaurants and food dishes when the database is first created.
+
+Sample users include:
+
+- Admin (`admin@gmail.com`)
+- Sample Customer (`customer@gmail.com`)
 
 Sample restaurant records include:
 
@@ -386,6 +426,7 @@ Before running the project, ensure the following software is installed:
 | Android Gradle Plugin | 8.2.2 |
 | Gradle | 8.2 |
 | Database | SQLite |
+| Image Loading | Glide 4.16.0 |
 | Java Compatibility | Java 8 |
 
 ---
@@ -455,6 +496,7 @@ androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
 5. Ensure the emulator supports Android SDK 34 or higher.
 6. Select the `app` run configuration.
 7. Press the green **Run** button.
+8. Log in with one of the [test credentials](#test-credentials), or register a new customer.
 
 The application will build and install on the selected emulator or connected Android device.
 
@@ -496,24 +538,23 @@ There is no separate database server or manual database installation required.
 
 ### Database Initialisation
 
-When the database is created:
+When the database is created, `AppDatabaseHelper.onCreate()`:
 
-1. `RestaurantDatabaseManager` initialises the SQLite database.
-2. The `Restaurant` table is created.
-3. The `FoodDish` table is created.
-4. The `CustomerOrders` table is created.
-5. `DatabaseSeeder.seedDatabase()` inserts the sample restaurant records.
-6. Sample food dish records are inserted.
+1. Creates the `Restaurant` table.
+2. Creates the `FoodDish` table.
+3. Creates the `Users` table.
+4. Creates the `CustomerOrders` table.
+5. Calls `DatabaseSeeder.seedDatabase()`, which inserts the sample users, restaurants and food dishes.
 
 ### Database Version
 
 The current database version is:
 
-`DB_VERSION = 9`
+`DB_VERSION = 12`
 
-Database upgrades are handled through the `onUpgrade()` method in the SQLite database helper classes.
+When the version number is raised, `onUpgrade()` drops all four tables and calls `onCreate()` again, so the tables are rebuilt and the sample data is re-seeded.
 
-The upgrade process adds required columns and creates missing tables while preserving existing database records where possible.
+**Note:** Raising the version removes any existing users, orders and admin changes.
 
 ### Database Reset
 
@@ -524,7 +565,7 @@ To reset the local application database and restore the original sample data:
 3. The SQLite database will be created again.
 4. The database seeder will insert the original sample records.
 
-**Note:** Resetting the application data will also remove previously saved customer orders and administrator changes.
+**Note:** Resetting the application data will also remove registered customers, previously saved customer orders and administrator changes.
 
 ---
 
@@ -597,6 +638,8 @@ Assignment1/
 │   │   │   │               │
 │   │   │   │               ├── HomeScreen.java
 │   │   │   │               ├── LoginScreen.java
+│   │   │   │               ├── CustomerRegisterScreen.java
+│   │   │   │               ├── CustomerSession.java
 │   │   │   │               │
 │   │   │   │               ├── CustomerMainScreen.java
 │   │   │   │               ├── CustomerOrderScreen.java
@@ -616,9 +659,13 @@ Assignment1/
 │   │   │   │               ├── AdminSelectEditFoodDish.java
 │   │   │   │               ├── AdminViewFoodDish.java
 │   │   │   │               │
+│   │   │   │               ├── AppDatabaseHelper.java
+│   │   │   │               ├── UserDatabaseManager.java
 │   │   │   │               ├── RestaurantDatabaseManager.java
 │   │   │   │               ├── FoodDishDatabaseManager.java
+│   │   │   │               ├── OrderDatabaseManager.java
 │   │   │   │               ├── DatabaseSeeder.java
+│   │   │   │               ├── PasswordHasher.java
 │   │   │   │               └── CustomAdapter.java
 │   │   │   │
 │   │   │   ├── res/
@@ -643,41 +690,42 @@ Assignment1/
 │   │   │   │   ├── layout/
 │   │   │   │   │   ├── activity_home_screen.xml
 │   │   │   │   │   ├── activity_login_screen.xml
+│   │   │   │   │   ├── activity_register_customer_screen.xml
 │   │   │   │   │   ├── activity_admin_main_screen.xml
 │   │   │   │   │   ├── activity_admin_restaurant_screen.xml
 │   │   │   │   │   ├── activity_admin_food_dish_screen.xml
 │   │   │   │   │   ├── activity_customer_main_screen.xml
 │   │   │   │   │   ├── activity_customer_order_screen.xml
-│   │   │   │   ├── activity_customer_past_order_screen.xml
-│   │   │   │   ├── fragment_admin_add_restaurant.xml
-│   │   │   │   ├── fragment_admin_edit_restaurant.xml
-│   │   │   │   ├── fragment_admin_select_edit_restaurant.xml
-│   │   │   │   ├── fragment_admin_view_restaurant.xml
-│   │   │   │   ├── fragment_admin_add_food_dish.xml
-│   │   │   │   ├── fragment_admin_edit_food_dish.xml
-│   │   │   │   ├── fragment_admin_select_edit_food_dish.xml
-│   │   │   │   ├── fragment_admin_view_food_dish.xml
-│   │   │   │   └── rowlayout.xml
-│   │   │   │
-│   │   │   ├── menu/
-│   │   │   │   ├── order.xml
-│   │   │   │   ├── restaurant.xml
-│   │   │   │   └── fooddish.xml
-│   │   │   │
-│   │   │   ├── mipmap-*/
-│   │   │   │   └── Application launcher icons
-│   │   │   │
-│   │   │   ├── values/
-│   │   │   │   ├── colors.xml
-│   │   │   │   ├── strings.xml
-│   │   │   │   └── themes.xml
-│   │   │   │
-│   │   │   ├── values-night/
-│   │   │   │   └── themes.xml
-│   │   │   │
-│   │   │   ├── xml/
-│   │   │   │   ├── backup_rules.xml
-│   │   │   │   └── data_extraction_rules.xml
+│   │   │   │   │   ├── activity_customer_past_order_screen.xml
+│   │   │   │   │   ├── fragment_admin_add_restaurant.xml
+│   │   │   │   │   ├── fragment_admin_edit_restaurant.xml
+│   │   │   │   │   ├── fragment_admin_select_edit_restaurant.xml
+│   │   │   │   │   ├── fragment_admin_view_restaurant.xml
+│   │   │   │   │   ├── fragment_admin_add_food_dish.xml
+│   │   │   │   │   ├── fragment_admin_edit_food_dish.xml
+│   │   │   │   │   ├── fragment_admin_select_edit_food_dish.xml
+│   │   │   │   │   ├── fragment_admin_view_food_dish.xml
+│   │   │   │   │   └── rowlayout.xml
+│   │   │   │   │
+│   │   │   │   ├── menu/
+│   │   │   │   │   ├── order.xml
+│   │   │   │   │   ├── restaurant.xml
+│   │   │   │   │   └── fooddish.xml
+│   │   │   │   │
+│   │   │   │   ├── mipmap-*/
+│   │   │   │   │   └── Application launcher icons
+│   │   │   │   │
+│   │   │   │   ├── values/
+│   │   │   │   │   ├── colors.xml
+│   │   │   │   │   ├── strings.xml
+│   │   │   │   │   └── themes.xml
+│   │   │   │   │
+│   │   │   │   ├── values-night/
+│   │   │   │   │   └── themes.xml
+│   │   │   │   │
+│   │   │   │   └── xml/
+│   │   │   │       ├── backup_rules.xml
+│   │   │   │       └── data_extraction_rules.xml
 │   │   │   │
 │   │   │   └── AndroidManifest.xml
 │   │   │
@@ -716,13 +764,15 @@ The `app/src/main/java/com/example/assignment1/` directory contains the Java cla
 **Main Navigation and Authentication**
 
 - `HomeScreen.java` → Application landing screen.
-- `LoginScreen.java` → Handles login validation and authentication.
+- `LoginScreen.java` → Validates the email and password, then sends admins and customers to their own screens.
+- `CustomerRegisterScreen.java` → Lets a new customer create an account.
+- `CustomerSession.java` → Remembers which customer is logged in (SharedPreferences) and clears it on logout.
 
 **Customer Application**
 
 - `CustomerMainScreen.java` → Customer dashboard and navigation.
 - `CustomerOrderScreen.java` → Restaurant browsing, food selection, cart and order confirmation.
-- `CustomerPastOrderScreen.java` → Displays previously saved orders.
+- `CustomerPastOrderScreen.java` → Displays previously saved orders with dish quantity, price and total.
 
 **Administrator Application**
 
@@ -730,20 +780,24 @@ The `app/src/main/java/com/example/assignment1/` directory contains the Java cla
 - `AdminRestaurantScreen.java` → Restaurant management navigation.
 - `AdminFoodDishScreen.java` → Food dish management navigation.
 - `AdminAddRestaurant.java` → Adds restaurant records.
-- `AdminEditRestaurant.java` → Updates restaurant records.
+- `AdminEditRestaurant.java` → Updates or deletes restaurant records.
 - `AdminSelectEditRestaurant.java` → Selects a restaurant for editing.
 - `AdminViewRestaurant.java` → Displays restaurant records.
 - `AdminAddFoodDish.java` → Adds food dish records.
-- `AdminEditFoodDish.java` → Updates food dish records.
+- `AdminEditFoodDish.java` → Updates or deletes food dish records.
 - `AdminSelectEditFoodDish.java` → Selects a food dish for editing.
 - `AdminViewFoodDish.java` → Displays food dish records.
 
 **Supporting Classes**
 
-- `CustomAdapter.java` → RecyclerView adapter for displaying database records.
-- `DatabaseSeeder.java` → Inserts initial sample restaurants and food dishes.
-- `RestaurantDatabaseManager.java` → Handles restaurant and customer order database operations.
-- `FoodDishDatabaseManager.java` → Handles food dish database operations.
+- `CustomAdapter.java` → RecyclerView adapter for displaying the admin record tables.
+- `DatabaseSeeder.java` → Inserts initial sample users, restaurants and food dishes.
+- `PasswordHasher.java` → Hashes passwords with a random salt (PBKDF2) and checks typed passwords against them.
+- `AppDatabaseHelper.java` → Creates, upgrades and seeds the single shared database.
+- `UserDatabaseManager.java` → Registers customers and checks logins in the `Users` table.
+- `RestaurantDatabaseManager.java` → Handles restaurant database operations.
+- `FoodDishDatabaseManager.java` → Handles food dish database operations, dish prices and dish/restaurant images.
+- `OrderDatabaseManager.java` → Saves and retrieves customer orders.
 
 ### Resources
 
@@ -760,13 +814,17 @@ The `app/src/main/res/` directory contains the application's XML layouts, images
 
 ### Database Classes
 
-The database functionality is separated into dedicated manager classes.
+The database functionality is separated into dedicated manager classes, one per table.
 
 | Class | Responsibility |
 |---|---|
-| `RestaurantDatabaseManager.java` | Restaurant CRUD operations and customer order storage/retrieval |
-| `FoodDishDatabaseManager.java` | Food dish CRUD operations and availability |
+| `AppDatabaseHelper.java` | Creates, upgrades and seeds the shared database |
+| `UserDatabaseManager.java` | Customer registration and admin/customer login checks |
+| `RestaurantDatabaseManager.java` | Restaurant CRUD operations and availability |
+| `FoodDishDatabaseManager.java` | Food dish CRUD operations, availability, prices and images |
+| `OrderDatabaseManager.java` | Customer order storage and retrieval |
 | `DatabaseSeeder.java` | Initial sample database records |
+| `PasswordHasher.java` | Password hashing and checking |
 
 ### Tests
 
@@ -779,7 +837,20 @@ The project contains two Android testing directories:
 
 ## Database Schema
 
-The application uses SQLite with three main tables.
+The application uses SQLite with four main tables.
+
+### Users Table
+
+Stores admin and customer accounts.
+
+| Column | Data Type | Description |
+|---|---|---|
+| `user_id` | INTEGER | Primary key with auto-increment |
+| `name` | TEXT | User's name |
+| `email` | TEXT | User's email, used to log in (unique) |
+| `password_salt` | TEXT | Random salt used when hashing the password (Base64) |
+| `password_hash` | TEXT | Salted PBKDF2 password hash (Base64) |
+| `role` | TEXT | `ADMIN` or `CUSTOMER` |
 
 ### Restaurant Table
 
@@ -816,16 +887,18 @@ Stores confirmed customer orders.
 | Column | Data Type | Description |
 |---|---|---|
 | `order_id` | INTEGER | Primary key with auto-increment |
-| `customer_email` | TEXT | Customer identifier |
+| `customer_email` | TEXT | Email of the customer who placed the order |
 | `order_date` | TEXT | Date the order was placed |
-| `order_details` | TEXT | Food dishes and quantities |
+| `order_details` | TEXT | Food dishes and quantities (for example `Pad Thai x2, Krabby Patty x1`) |
 | `total` | DOUBLE | Total order price |
 
 ### Database Relationships
 
 The application associates food dishes with restaurants through the restaurant name stored in the `FoodDish` table.
 
-Customer orders store the selected food dish names and quantities as order details, together with the order date and total price.
+Customer orders are linked to customers through the customer's email, and store the selected food dish names and quantities as order details, together with the order date and total price.
+
+The past orders screen looks up each dish's current price from the `FoodDish` table, so the price shown is the dish's current price rather than the price at the time of the order.
 
 The application uses SQLite queries to retrieve active restaurants and food dishes for the customer ordering interface.
 
@@ -836,18 +909,19 @@ The application uses SQLite queries to retrieve active restaurants and food dish
 - The application is a native Android project developed using Java.
 - Android XML layouts are used to construct the user interface.
 - SQLite provides persistent local data storage.
-- `SQLiteOpenHelper` manages database creation and upgrades.
-- Restaurant and food dish records are managed through separate database manager classes.
+- A single `SQLiteOpenHelper` (`AppDatabaseHelper`) manages database creation and upgrades for every table.
+- Users, restaurants, food dishes and orders are managed through separate database manager classes.
 - Initial sample records are inserted through `DatabaseSeeder.java`.
 - Restaurant and food dish IDs are generated using the next available numeric ID.
 - Restaurant and food dish availability is controlled through an active/inactive status.
 - Customers only see active restaurants and available food dishes.
 - Customer orders are saved locally in the `CustomerOrders` table.
 - Order totals are calculated using the selected dish prices and quantities.
-- Glide is included as an image-loading dependency.
-- Restaurant logos and food dish images are stored in the Android drawable resources.
+- Glide is used to load restaurant logos and food dish images.
+- Seeded images are stored in the Android drawable resources; images added by admins are selected from the device.
 - The application includes separate administrator and customer navigation flows.
-- Login authentication uses locally stored salted PBKDF2 password and email hashes.
+- Passwords are stored as salted PBKDF2 hashes in the `Users` table, never as plain text.
+- Admin record lists are shown as centred tables with `($)` units on the minimum charge and price columns.
 
 ---
 
@@ -855,7 +929,7 @@ The application uses SQLite queries to retrieve active restaurants and food dish
 
 - MenuLog provides separate customer and administrator interfaces.
 - Administrators can manage restaurant and food dish records.
-- Customers can browse available food, place orders and view their order history.
-- SQLite is used to maintain restaurant, food dish and customer order information.
+- Customers can register, browse available food, place orders and view their order history.
+- SQLite is used to maintain user, restaurant, food dish and customer order information.
 - The application is designed as a locally managed Android food ordering system.
 - The project can be opened, built and executed through Android Studio using the supplied Gradle configuration.
