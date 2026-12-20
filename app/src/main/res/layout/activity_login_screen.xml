@@ -14,14 +14,29 @@
         android:orientation="vertical"
         android:padding="28dp">
 
-        <TextView
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
-            android:text="MenuLog"
-            android:textColor="#20243A"
-            android:textSize="32sp"
-            android:textStyle="bold" />
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="MenuLog"
+                android:textColor="#20243A"
+                android:textSize="32sp"
+                android:textStyle="bold" />
+
+            <ImageView
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="10dp"
+                android:contentDescription="MenuLog logo"
+                android:scaleType="fitCenter"
+                android:src="@drawable/menulog_logo" />
+
+        </LinearLayout>
 
         <TextView
             android:id="@+id/adminlogin_txt"

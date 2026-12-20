@@ -113,17 +113,25 @@ Screenshots of the app running on a Pixel 6 Pro emulator (API 36), using the see
 
 | Customer Home | Ordering Menu | Order Summary | Past Orders |
 |:---:|:---:|:---:|:---:|
-| <img src="app_screenshots/customer-main-screen.png" alt="Customer Home" width="200"> | <img src="app_screenshots/customer-order-screen.png" alt="Ordering Menu" width="200"> | <img src="app_screenshots/customer-order-screen-2.png" alt="Order Summary" width="200"> | <img src="app_screenshots/customer-past-order-screen.png" alt="Past Orders" width="200"> |
+| <img src="app_screenshots/customer-home-screen.png" alt="Customer Home" width="200"> | <img src="app_screenshots/customer-order-screen.png" alt="Ordering Menu" width="200"> | <img src="app_screenshots/customer-order-screen-2.png" alt="Order Summary" width="200"> | <img src="app_screenshots/customer-view-past-order-screen.png" alt="Past Orders" width="200"> |
 
 ### Administrator
 
-| Admin Home | Restaurant Table | Food/Dish Table |
+| Admin Home | View Restaurants | View Food/Dish |
 |:---:|:---:|:---:|
-| <img src="app_screenshots/admin-main-screen.png" alt="Admin Home" width="200"> | <img src="app_screenshots/admin-restaurant-screen.png" alt="Restaurant Table" width="200"> | <img src="app_screenshots/admin-fooddish-screen.png" alt="Food/Dish Table" width="200"> |
+| <img src="app_screenshots/admin-home-screen.png" alt="Admin Home" width="200"> | <img src="app_screenshots/admin-view-restaurant-screen.png" alt="View Restaurants" width="200"> | <img src="app_screenshots/admin-view-fooddish-screen.png" alt="View Food/Dish" width="200"> |
 
-| Add Restaurant | Edit Restaurant | Add Food/Dish | Edit Food/Dish |
-|:---:|:---:|:---:|:---:|
-| <img src="app_screenshots/admin-add-restaurant-screen.png" alt="Add Restaurant" width="200"> | <img src="app_screenshots/admin-edit-restaurant-screen.png" alt="Edit Restaurant" width="200"> | <img src="app_screenshots/admin-add-fooddish-screen.png" alt="Add Food/Dish" width="200"> | <img src="app_screenshots/admin-edit-fooddish-screen.png" alt="Edit Food/Dish" width="200"> |
+**Restaurant management**
+
+| Add Restaurant | Select Restaurant to Edit | Edit Restaurant |
+|:---:|:---:|:---:|
+| <img src="app_screenshots/admin-add-restaurant-screen.png" alt="Add Restaurant" width="200"> | <img src="app_screenshots/admin-select-edit-restaurant-screen.png" alt="Select Restaurant to Edit" width="200"> | <img src="app_screenshots/admin-edit-restaurant-screen.png" alt="Edit Restaurant" width="200"> |
+
+**Food/Dish management**
+
+| Add Food/Dish | Select Food/Dish to Edit | Edit Food/Dish |
+|:---:|:---:|:---:|
+| <img src="app_screenshots/admin-add-fooddish-screen.png" alt="Add Food/Dish" width="200"> | <img src="app_screenshots/admin-select-edit-fooddish-screen.png" alt="Select Food/Dish to Edit" width="200"> | <img src="app_screenshots/admin-edit-fooddish-screen.png" alt="Edit Food/Dish" width="200"> |
 
 ---
 
