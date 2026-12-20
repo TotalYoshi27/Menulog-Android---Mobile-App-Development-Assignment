@@ -107,31 +107,23 @@ Screenshots of the app running on a Pixel 6 Pro emulator (API 36), using the see
 
 | Home Screen | Login Screen | Register Screen |
 |:---:|:---:|:---:|
-| ![Home Screen](app_screenshots/home-screen.png) | ![Login Screen](app_screenshots/login-screen.png) | ![Register Screen](app_screenshots/customer-register-screen.png) |
+| <img src="app_screenshots/home-screen.png" alt="Home Screen" width="200"> | <img src="app_screenshots/login-screen.png" alt="Login Screen" width="200"> | <img src="app_screenshots/customer-register-screen.png" alt="Register Screen" width="200"> |
 
 ### Customer
 
-| Customer Home | Ordering Menu | Order Summary |
-|:---:|:---:|:---:|
-| ![Customer Home](app_screenshots/customer-main-screen.png) | ![Ordering Menu](app_screenshots/customer-order-screen.png) | ![Order Summary](app_screenshots/customer-order-screen-2.png) |
-
-| Past Orders |   |   |
-|:---:|:---:|:---:|
-| ![Past Orders](app_screenshots/customer-past-order-screen.png) |   |   |
+| Customer Home | Ordering Menu | Order Summary | Past Orders |
+|:---:|:---:|:---:|:---:|
+| <img src="app_screenshots/customer-main-screen.png" alt="Customer Home" width="200"> | <img src="app_screenshots/customer-order-screen.png" alt="Ordering Menu" width="200"> | <img src="app_screenshots/customer-order-screen-2.png" alt="Order Summary" width="200"> | <img src="app_screenshots/customer-past-order-screen.png" alt="Past Orders" width="200"> |
 
 ### Administrator
 
 | Admin Home | Restaurant Table | Food/Dish Table |
 |:---:|:---:|:---:|
-| ![Admin Home](app_screenshots/admin-main-screen.png) | ![Restaurant Table](app_screenshots/admin-restaurant-screen.png) | ![Food/Dish Table](app_screenshots/admin-fooddish-screen.png) |
+| <img src="app_screenshots/admin-main-screen.png" alt="Admin Home" width="200"> | <img src="app_screenshots/admin-restaurant-screen.png" alt="Restaurant Table" width="200"> | <img src="app_screenshots/admin-fooddish-screen.png" alt="Food/Dish Table" width="200"> |
 
-| Add Restaurant | Edit Restaurant | Add Food/Dish |
-|:---:|:---:|:---:|
-| ![Add Restaurant](app_screenshots/admin-add-restaurant-screen.png) | ![Edit Restaurant](app_screenshots/admin-edit-restaurant-screen.png) | ![Add Food/Dish](app_screenshots/admin-add-fooddish-screen.png) |
-
-| Edit Food/Dish |   |   |
-|:---:|:---:|:---:|
-| ![Edit Food/Dish](app_screenshots/admin-edit-fooddish-screen.png) |   |   |
+| Add Restaurant | Edit Restaurant | Add Food/Dish | Edit Food/Dish |
+|:---:|:---:|:---:|:---:|
+| <img src="app_screenshots/admin-add-restaurant-screen.png" alt="Add Restaurant" width="200"> | <img src="app_screenshots/admin-edit-restaurant-screen.png" alt="Edit Restaurant" width="200"> | <img src="app_screenshots/admin-add-fooddish-screen.png" alt="Add Food/Dish" width="200"> | <img src="app_screenshots/admin-edit-fooddish-screen.png" alt="Edit Food/Dish" width="200"> |
 
 ---
 
