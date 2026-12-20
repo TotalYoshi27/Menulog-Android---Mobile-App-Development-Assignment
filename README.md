@@ -9,7 +9,7 @@
 
 The goal of this assignment is to design and develop a fully functional **Android food ordering application called MenuLog** that allows customers to register, log in, browse restaurants, view available food dishes, create orders and access their previous orders, while administrators manage restaurant and food dish records.
 
-This project builds upon a Mobile App Development assignment I completed at university in 2025. The original project only let an administrator manage restaurant and food dish records (food dishes could only be added, viewed or cleared), with hardcoded `admin` / `customer` logins and an empty customer order screen. This version turns it into a complete ordering app: customers can register, browse, order and review past orders, passwords are hashed, the database is restructured, images are supported, and the admin screens were extended and polished. See [Updates from the Original Project](#updates-from-the-original-project) for the full list.
+This project builds upon a Mobile App Development assignment I completed at Western Sydney University in 2025. The original project mainly let an administrator manage restaurant and food dish records (food dishes could only be added, viewed or cleared), with hardcoded `admin` / `customer` logins and a customer order screen that was only a form of text boxes. This version turns it into a complete ordering app. Customers can register, browse, order and review their own past orders, passwords are hashed, the database is restructured, images are supported, and the admin screens were extended and polished. See [Updates from the Original Project](#updates-from-the-original-project) for the full list.
 
 The application uses a single SQLite database to store users, restaurant information, food dishes and customer orders. It provides separate interfaces for administrators and customers, with login authentication determining which features are available.
 
@@ -17,9 +17,10 @@ The application uses a single SQLite database to store users, restaurant informa
 
 1. [Application Overview](#application-overview)
 2. [Updates from the Original Project](#updates-from-the-original-project)
-3. [Test Credentials](#test-credentials)
-4. [Success Criteria](#success-criteria)
-5. [Requirements](#requirements)
+3. [Screenshots](#screenshots)
+4. [Test Credentials](#test-credentials)
+5. [Success Criteria](#success-criteria)
+6. [Requirements](#requirements)
     1. [Home Screen](#home-screen)
     2. [Login Screen](#login-screen)
     3. [Register Screen](#register-screen)
@@ -32,21 +33,21 @@ The application uses a single SQLite database to store users, restaurant informa
         1. [Admin Home Screen](#admin-home-screen)
         2. [Restaurant Management](#restaurant-management)
         3. [Food Dish Management](#food-dish-management)
-6. [Authentication](#authentication)
-7. [Database Integration](#database-integration)
-8. [Prerequisites](#prerequisites)
-9. [Installing the Project](#installing-the-project)
-10. [Running the Project](#running-the-project)
-11. [Database Setup](#database-setup)
-12. [Running Tests](#running-tests)
-13. [Project Structure](#project-structure)
+7. [Authentication](#authentication)
+8. [Database Integration](#database-integration)
+9. [Prerequisites](#prerequisites)
+10. [Installing the Project](#installing-the-project)
+11. [Running the Project](#running-the-project)
+12. [Database Setup](#database-setup)
+13. [Running Tests](#running-tests)
+14. [Project Structure](#project-structure)
     1. [Application Source Code](#application-source-code)
     2. [Resources](#resources)
     3. [Database Classes](#database-classes)
     4. [Tests](#tests)
-14. [Database Schema](#database-schema)
-15. [Application Notes](#application-notes)
-16. [Final Notes](#final-notes)
+15. [Database Schema](#database-schema)
+16. [Application Notes](#application-notes)
+17. [Final Notes](#final-notes)
 
 ---
 
@@ -79,14 +80,14 @@ The application uses Java for its application logic, XML for its user interface 
 
 ## Updates from the Original Project
 
-The original 2025 project was an administrator-only app: it could add, view, edit and delete restaurants and add, view and clear food dishes, but the customer side was a placeholder and the logins were hardcoded. The table below summarises what was added or changed in this version.
+The original 2025 project was mainly an administrator app. It could add, view, edit and delete restaurants, and add, view and clear food dishes. Customers could only type what they wanted into a form rather than choosing from a menu, and the admin and customer logins were hardcoded. The table below summarises what was added or changed in this version.
 
 | Area | Original 2025 project | This version |
 |---|---|---|
 | Login | Hardcoded `admin` / `customer` username and password checks in `LoginScreen.java` | Email and password login against a `Users` table, with email and password validation and an `ADMIN` / `CUSTOMER` role |
 | Password security | Plain-text passwords written in the code | Salted PBKDF2-HMAC-SHA256 hashes, compared in constant time (`PasswordHasher.java`) |
 | Customer accounts | None | Customer registration screen, plus `CustomerSession` to remember who is logged in |
-| Customer app | Empty order screen with only a toolbar | Customer home screen, ordering screen with cart and order summary, order confirmation, and a past orders screen |
+| Customer app | Order screen made of text boxes to type an order into, with no menu, cart or saving | Customer home screen, ordering screen with cart and order summary, order confirmation, and a past orders screen |
 | Orders | Not saved | Saved to a `CustomerOrders` table; past orders show quantity, price and line total |
 | Database structure | Two separate database helpers (restaurants and food dishes), version 1 | One shared `AppDatabaseHelper` (version 12) with four tables, and a manager class for each table (users, restaurants, food dishes, orders) |
 | Sample data | None, records entered by hand | `DatabaseSeeder.java` inserts sample users, restaurants and dishes when the database is created |
@@ -98,9 +99,45 @@ The original 2025 project was an administrator-only app: it could add, view, edi
 
 ---
 
+## Screenshots
+
+Screenshots of the app running on a Pixel 6 Pro emulator (API 36), using the seeded sample data.
+
+### Getting Started
+
+| Home Screen | Login Screen | Register Screen |
+|:---:|:---:|:---:|
+| ![Home Screen](app_screenshots/home-screen.png) | ![Login Screen](app_screenshots/login-screen.png) | ![Register Screen](app_screenshots/customer-register-screen.png) |
+
+### Customer
+
+| Customer Home | Ordering Menu | Order Summary |
+|:---:|:---:|:---:|
+| ![Customer Home](app_screenshots/customer-main-screen.png) | ![Ordering Menu](app_screenshots/customer-order-screen.png) | ![Order Summary](app_screenshots/customer-order-screen-2.png) |
+
+| Past Orders |   |   |
+|:---:|:---:|:---:|
+| ![Past Orders](app_screenshots/customer-past-order-screen.png) |   |   |
+
+### Administrator
+
+| Admin Home | Restaurant Table | Food/Dish Table |
+|:---:|:---:|:---:|
+| ![Admin Home](app_screenshots/admin-main-screen.png) | ![Restaurant Table](app_screenshots/admin-restaurant-screen.png) | ![Food/Dish Table](app_screenshots/admin-fooddish-screen.png) |
+
+| Add Restaurant | Edit Restaurant | Add Food/Dish |
+|:---:|:---:|:---:|
+| ![Add Restaurant](app_screenshots/admin-add-restaurant-screen.png) | ![Edit Restaurant](app_screenshots/admin-edit-restaurant-screen.png) | ![Add Food/Dish](app_screenshots/admin-add-fooddish-screen.png) |
+
+| Edit Food/Dish |   |   |
+|:---:|:---:|:---:|
+| ![Edit Food/Dish](app_screenshots/admin-edit-fooddish-screen.png) |   |   |
+
+---
+
 ## Test Credentials
 
-These accounts are created by the database seeder (stored as salted hashes, never as plain text):
+These accounts are created by the database seeder (passwords are stored as salted hashes, never as plain text):
 
 - **Customer:** `customer@gmail.com` / `customer123`
 - **Admin:** `admin@gmail.com` / `admin123`
@@ -770,6 +807,8 @@ Assignment1/
 │       ├── gradle-wrapper.jar
 │       └── gradle-wrapper.properties
 │
+├── app_screenshots/
+│   └── App screenshots used in this README
 ├── gradlew
 ├── gradlew.bat
 ├── build.gradle.kts
