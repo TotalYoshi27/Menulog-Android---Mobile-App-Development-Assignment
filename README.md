@@ -100,9 +100,11 @@ The original 2025 project was mainly an administrator app. It could add, view, e
 
 ## Screenshots
 
-Screenshots of the app running on a Pixel 6 Pro emulator (API 36), using the seeded sample data.
+Screenshots of the app running on a Pixel 6 Pro emulator (API 36), using the seeded sample data. They are shown in the order a user moves through the app.
 
 ### Getting Started
+
+The app opens on the **Home Screen**. **Get Started** opens the **Login Screen**, which has a **Create an Account** button for the **Register Screen**.
 
 | Home Screen | Login Screen | Register Screen |
 |:---:|:---:|:---:|
@@ -110,33 +112,43 @@ Screenshots of the app running on a Pixel 6 Pro emulator (API 36), using the see
 
 ### Customer
 
+After logging in as a customer, the **Customer Home** screen offers **Create an Order** and **View Past Orders**. The ordering menu opens the **Order Summary** when **Review Order** is pressed, and placing the order saves it to the customer's past orders.
+
 | Customer Home | Ordering Menu | Order Summary | Past Orders |
 |:---:|:---:|:---:|:---:|
 | <img src="app_screenshots/customer-home-screen.png" alt="Customer Home" width="200"> | <img src="app_screenshots/customer-order-screen.png" alt="Ordering Menu" width="200"> | <img src="app_screenshots/customer-order-screen-2.png" alt="Order Summary" width="200"> | <img src="app_screenshots/customer-view-past-order-screen.png" alt="Past Orders" width="200"> |
 
 ### Administrator
 
-| Admin Home | View Restaurants | View Food/Dish |
-|:---:|:---:|:---:|
-| <img src="app_screenshots/admin-home-screen.png" alt="Admin Home" width="200"> | <img src="app_screenshots/admin-view-restaurant-screen.png" alt="View Restaurants" width="200"> | <img src="app_screenshots/admin-view-fooddish-screen.png" alt="View Food/Dish" width="200"> |
-
-**Select a record to edit**
-
-| Select Restaurant to Edit | Select Food/Dish to Edit |
-|:---:|:---:|
-| <img src="app_screenshots/admin-select-edit-restaurant-screen.png" alt="Select Restaurant to Edit" width="200"> | <img src="app_screenshots/admin-select-edit-fooddish-screen.png" alt="Select Food/Dish to Edit" width="200"> |
+After logging in as an administrator, **Admin Home** offers **Restaurant Management** and **Food & Dish Management**.
 
 **Restaurant management**
 
-| Add Restaurant | Add Restaurant (continued) | Edit Restaurant | Edit Restaurant (continued) |
+**Restaurant Management** opens the restaurant records first. The toolbar menu then offers **Add Restaurant Record** and **Edit Restaurant Record**.
+
+| Admin Home | View Restaurants | Add Restaurant | Add Restaurant (continued) |
 |:---:|:---:|:---:|:---:|
-| <img src="app_screenshots/admin-add-restaurant-screen-1.png" alt="Add Restaurant" width="200"> | <img src="app_screenshots/admin-add-restaurant-screen-2.png" alt="Add Restaurant (continued)" width="200"> | <img src="app_screenshots/admin-edit-restaurant-screen-1.png" alt="Edit Restaurant" width="200"> | <img src="app_screenshots/admin-edit-restaurant-screen-2.png" alt="Edit Restaurant (continued)" width="200"> |
+| <img src="app_screenshots/admin-home-screen.png" alt="Admin Home" width="200"> | <img src="app_screenshots/admin-view-restaurant-screen.png" alt="View Restaurants" width="200"> | <img src="app_screenshots/admin-add-restaurant-screen-1.png" alt="Add Restaurant" width="200"> | <img src="app_screenshots/admin-add-restaurant-screen-2.png" alt="Add Restaurant (continued)" width="200"> |
+
+**Edit Restaurant Record** opens the select screen. Choosing a restaurant and pressing **Edit Restaurant** opens its edit screen.
+
+| Select Restaurant to Edit | Edit Restaurant | Edit Restaurant (continued) |
+|:---:|:---:|:---:|
+| <img src="app_screenshots/admin-select-edit-restaurant-screen.png" alt="Select Restaurant to Edit" width="200"> | <img src="app_screenshots/admin-edit-restaurant-screen-1.png" alt="Edit Restaurant" width="200"> | <img src="app_screenshots/admin-edit-restaurant-screen-2.png" alt="Edit Restaurant (continued)" width="200"> |
 
 **Food/Dish management**
 
-| Add Food/Dish | Add Food/Dish (continued) | Edit Food/Dish | Edit Food/Dish (continued) |
-|:---:|:---:|:---:|:---:|
-| <img src="app_screenshots/admin-add-fooddish-screen-1.png" alt="Add Food/Dish" width="200"> | <img src="app_screenshots/admin-add-fooddish-screen-2.png" alt="Add Food/Dish (continued)" width="200"> | <img src="app_screenshots/admin-edit-fooddish-screen-1.png" alt="Edit Food/Dish" width="200"> | <img src="app_screenshots/admin-edit-fooddish-screen-2.png" alt="Edit Food/Dish (continued)" width="200"> |
+**Food & Dish Management** opens the food/dish records first. The toolbar menu then offers **Add Food/Dish Record** and **Edit Food/Dish Record**.
+
+| View Food/Dish | Add Food/Dish | Add Food/Dish (continued) |
+|:---:|:---:|:---:|
+| <img src="app_screenshots/admin-view-fooddish-screen.png" alt="View Food/Dish" width="200"> | <img src="app_screenshots/admin-add-fooddish-screen-1.png" alt="Add Food/Dish" width="200"> | <img src="app_screenshots/admin-add-fooddish-screen-2.png" alt="Add Food/Dish (continued)" width="200"> |
+
+**Edit Food/Dish Record** opens the select screen. Choosing a food/dish and pressing **Edit Food/Dish** opens its edit screen.
+
+| Select Food/Dish to Edit | Edit Food/Dish | Edit Food/Dish (continued) |
+|:---:|:---:|:---:|
+| <img src="app_screenshots/admin-select-edit-fooddish-screen.png" alt="Select Food/Dish to Edit" width="200"> | <img src="app_screenshots/admin-edit-fooddish-screen-1.png" alt="Edit Food/Dish" width="200"> | <img src="app_screenshots/admin-edit-fooddish-screen-2.png" alt="Edit Food/Dish (continued)" width="200"> |
 
 The Add and Edit screens are longer than the display, so each is shown twice: at the top and after scrolling down.
 
