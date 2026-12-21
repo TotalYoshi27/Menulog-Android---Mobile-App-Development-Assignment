@@ -9,7 +9,7 @@
 
 The goal of this assignment is to design and develop a fully functional **Android food ordering application called MenuLog** that allows customers to register, log in, browse restaurants, view available food dishes, create orders and access their previous orders, while administrators manage restaurant and food dish records.
 
-This project builds upon a Mobile App Development assignment I completed at Western Sydney University in 2025. The original project mainly let an administrator manage restaurant and food dish records (food dishes could only be added, viewed or cleared), with hardcoded `admin` / `customer` logins and a customer order screen that was only a form of text boxes. This version turns it into a complete ordering app. Customers can register, browse, order and review their own past orders, passwords are hashed, the database is restructured, images are supported, and the admin screens were extended and polished. See [Updates from the Original Project](#updates-from-the-original-project) for the full list.
+This project builds upon a Mobile App Development assignment that I built from scratch as part of my studies at Western Sydney University in 2025. In 2026, I returned to that original work and improved it into this version, turning an administrator-focused app with hardcoded logins and manually entered orders into a complete food ordering app. Customers can now register, browse, order and review their own past orders, passwords are hashed, the database is restructured, images are supported, and the admin screens were extended and polished. See [Updates from the Original Project](#updates-from-the-original-project) for the full list.
 
 The application uses a single SQLite database to store users, restaurant information, food dishes and customer orders. It provides separate interfaces for administrators and customers, with login authentication determining which features are available.
 
@@ -80,7 +80,7 @@ The application uses Java for its application logic, XML for its user interface 
 
 The original 2025 project was mainly an administrator app. It could add, view, edit and delete restaurants, and add, view and clear food dishes. Customers could only type what they wanted into a form rather than choosing from a menu, and the admin and customer logins were hardcoded. The table below summarises what was added or changed in this version.
 
-| Area | Original 2025 project | This version |
+| Area | Original 2025 project | This version (2026) |
 |---|---|---|
 | Login | Hardcoded `admin` / `customer` username and password checks in `LoginScreen.java` | Email and password login against a `Users` table, with email and password validation and an `ADMIN` / `CUSTOMER` role |
 | Password security | Plain-text passwords written in the code | Salted PBKDF2-HMAC-SHA256 hashes, compared in constant time (`PasswordHasher.java`) |
@@ -286,7 +286,7 @@ New customer accounts can also be created from the **Register** option on the lo
 - [ ] Allow administrators to create new restaurant records.
 - [ ] Automatically generate the next available restaurant ID.
 - [ ] Allow administrators to enter restaurant names.
-- [ ] Allow administrators to select food styles.
+- [ ] Allow administrators to enter food styles.
 - [ ] Allow administrators to enter restaurant locations.
 - [ ] Allow administrators to enter minimum order charges.
 - [ ] Allow administrators to select a restaurant logo image from the device.
@@ -337,7 +337,7 @@ New customer accounts can also be created from the **Register** option on the lo
 - [ ] Allow administrators to create new food dish records.
 - [ ] Automatically generate the next available food dish ID.
 - [ ] Allow administrators to enter food dish names.
-- [ ] Allow administrators to select or enter associated restaurants.
+- [ ] Allow administrators to select associated restaurants.
 - [ ] Allow administrators to enter main ingredients.
 - [ ] Allow administrators to enter food dish prices.
 - [ ] Allow administrators to select a food dish image from the device.
