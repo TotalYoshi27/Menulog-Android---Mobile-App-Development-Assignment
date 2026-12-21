@@ -5,8 +5,8 @@ import android.database.sqlite.SQLiteDatabase;
 import android.util.Log;
 
 /*
-    This file is responsible for inserting the sample restaurants, food/dishes and hashed
-    admin/customer logins into the database.
+    This file is responsible for inserting the sample restaurants, food/dishes, hashed
+    admin/customer logins and past orders for the sample customer into the database.
  */
 public class DatabaseSeeder {
 
@@ -48,6 +48,9 @@ public class DatabaseSeeder {
 
         // Insert sample food and dish records.
         seedFoodDishes(db);
+
+        // Insert sample past orders for the sample customer.
+        seedOrders(db);
 
         Log.d(TAG, "Sample database records checked.");
     }
@@ -183,6 +186,38 @@ public class DatabaseSeeder {
         );
     }
 
+    // Populate the CustomerOrders table with past orders for the sample customer.
+    // (inserted oldest first, so the newest order gets the highest order number and is listed first)
+    private static void seedOrders(SQLiteDatabase db) {
+
+        // 2 Krabby Patty ($4.00 each) + 1 Cucumber and Tomato Salad ($3.00) = $11.00
+        insertOrder(
+                db,
+                CUSTOMER_EMAIL,
+                "12/11/2026 12:15",
+                "Krabby Patty x2, Cucumber and Tomato Salad x1",
+                11.00
+        );
+
+        // 2 Chilli Basil Fried Rice ($19.10 each) = $38.20
+        insertOrder(
+                db,
+                CUSTOMER_EMAIL,
+                "26/11/2026 18:40",
+                "Chilli Basil Fried Rice x2",
+                38.20
+        );
+
+        // 3 Krabby Patty ($4.00 each) + 1 Chilli Basil Fried Rice ($19.10) = $31.10
+        insertOrder(
+                db,
+                CUSTOMER_EMAIL,
+                "09/12/2026 13:05",
+                "Krabby Patty x3, Chilli Basil Fried Rice x1",
+                31.10
+        );
+    }
+
     // Insert a restaurant without overwriting an existing record.
     private static void insertRestaurant(
             SQLiteDatabase db,
@@ -212,6 +247,26 @@ public class DatabaseSeeder {
         );
 
         Log.d(TAG, "Restaurant: " + name + ", active: " + isActive + ", result: " + result);
+    }
+
+    // Insert a past order for a customer (the order number is generated automatically).
+    private static void insertOrder(
+            SQLiteDatabase db,
+            String customerEmail,
+            String orderDate,
+            String orderDetails,
+            double total) {
+
+        ContentValues values = new ContentValues();
+
+        values.put("customer_email", customerEmail); // the customer who placed the order
+        values.put("order_date", orderDate); // saved as text, e.g. 12/11/2026 12:15
+        values.put("order_details", orderDetails); // dish names and quantities, e.g. Pad Thai x2
+        values.put("total", total); // total price of the order
+
+        long result = db.insert(AppDatabaseHelper.TABLE_ORDERS, null, values);
+
+        Log.d(TAG, "Order for: " + customerEmail + ", date: " + orderDate + ", result: " + result);
     }
 
     // Insert a food/dish without overwriting an existing record.
