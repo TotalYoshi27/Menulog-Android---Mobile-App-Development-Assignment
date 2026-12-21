@@ -23,7 +23,7 @@ public class CustomerRegisterScreen extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_register_customer_screen);
+        setContentView(R.layout.activity_customer_register_screen);
 
         nameEdit = findViewById(R.id.customerNameTxt);
         emailEdit = findViewById(R.id.customerEmailTxt);
