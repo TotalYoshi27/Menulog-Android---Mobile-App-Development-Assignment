@@ -39,15 +39,13 @@ The application uses a single SQLite database to store users, restaurant informa
 10. [Installing the Project](#installing-the-project)
 11. [Running the Project](#running-the-project)
 12. [Database Setup](#database-setup)
-13. [Running Tests](#running-tests)
-14. [Project Structure](#project-structure)
+13. [Project Structure](#project-structure)
     1. [Application Source Code](#application-source-code)
     2. [Resources](#resources)
     3. [Database Classes](#database-classes)
-    4. [Tests](#tests)
-15. [Database Schema](#database-schema)
-16. [Application Notes](#application-notes)
-17. [Final Notes](#final-notes)
+14. [Database Schema](#database-schema)
+15. [Application Notes](#application-notes)
+16. [Final Notes](#final-notes)
 
 ---
 
@@ -533,15 +531,6 @@ implementation("androidx.constraintlayout:constraintlayout:2.1.4")
 implementation("com.github.bumptech.glide:glide:4.16.0")
 ```
 
-Testing dependencies:
-
-```kotlin
-testImplementation("junit:junit:4.13.2")
-
-androidTestImplementation("androidx.test.ext:junit:1.2.1")
-androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
-```
-
 ---
 
 ## Running the Project
@@ -567,12 +556,6 @@ Build the debug application:
 
 ```bash
 ./gradlew assembleDebug
-```
-
-Run unit tests:
-
-```bash
-./gradlew test
 ```
 
 Install the debug application on a connected Android device or running emulator:
@@ -617,63 +600,17 @@ When the version number is raised, `onUpgrade()` drops all four tables and calls
 
 ### Database Reset
 
-To reset the local application database and restore the original sample data:
+To reset the local application database and restore the original sample data from `DatabaseSeeder.java`:
 
-1. Uninstall the application from the emulator or device, or clear the application's storage through Android settings.
-2. Run the application again.
-3. The SQLite database will be created again.
-4. The database seeder will insert the original sample records.
+1. On the emulator or device, open **Settings**.
+2. Go to **Apps** and find the **MenuLog** app.
+3. Select **Storage & cache**.
+4. Tap **Clear storage**. (Uninstalling the application from the emulator or device also works.)
+5. Run the app again in Android Studio by pressing the green **Run** button.
+6. The SQLite database will be created again.
+7. The database seeder will insert the original sample users, restaurants and food dishes.
 
 **Note:** Resetting the application data will also remove registered customers, previously saved customer orders and administrator changes.
-
----
-
-## Running Tests
-
-The project includes the default Android Studio JUnit and Android instrumentation testing structure.
-
-### Unit Tests
-
-Unit tests are located in:
-
-`app/src/test/java/com/example/assignment1/`
-
-Run the unit tests from the project root:
-
-```bash
-./gradlew test
-```
-
-The existing unit test file is:
-
-- `ExampleUnitTest.java`
-
-### Instrumentation Tests
-
-Android instrumentation tests are located in:
-
-`app/src/androidTest/java/com/example/assignment1/`
-
-Run instrumentation tests on a connected Android emulator or physical device:
-
-```bash
-./gradlew connectedAndroidTest
-```
-
-The existing instrumentation test file is:
-
-- `ExampleInstrumentedTest.java`
-
-### Android Studio Testing Interface
-
-Tests can also be executed directly through Android Studio:
-
-1. Open the `app/src/test` or `app/src/androidTest` directory.
-2. Right-click the relevant test class.
-3. Select **Run**.
-4. Review the test results in the Run window.
-
-**Note:** The current test files are the default Android Studio example tests. They do not represent a comprehensive automated test suite for all MenuLog functionality.
 
 ---
 
@@ -681,7 +618,7 @@ Tests can also be executed directly through Android Studio:
 
 This project is a native Android application developed using Java and XML layouts.
 
-It follows a standard Android Studio project structure, with application logic, database management classes, user interface resources and testing files.
+It follows a standard Android Studio project structure, with application logic, database management classes and user interface resources.
 
 ```text
 Assignment1/
@@ -788,16 +725,6 @@ Assignment1/
 │   │   │   │
 │   │   │   └── AndroidManifest.xml
 │   │   │
-│   │   ├── test/
-│   │   │   └── java/
-│   │   │       └── com/example/assignment1/
-│   │   │           └── ExampleUnitTest.java
-│   │   │
-│   │   └── androidTest/
-│   │       └── java/
-│   │           └── com/example/assignment1/
-│   │               └── ExampleInstrumentedTest.java
-│   │
 │   ├── build.gradle.kts
 │   ├── proguard-rules.pro
 │   └── .gitignore
@@ -886,13 +813,6 @@ The database functionality is separated into dedicated manager classes, one per 
 | `OrderDatabaseManager.java` | Customer order storage and retrieval |
 | `DatabaseSeeder.java` | Initial sample database records |
 | `PasswordHasher.java` | Password hashing and checking |
-
-### Tests
-
-The project contains two Android testing directories:
-
-- `app/src/test/` → Local JUnit unit tests.
-- `app/src/androidTest/` → Android instrumentation tests.
 
 ---
 
