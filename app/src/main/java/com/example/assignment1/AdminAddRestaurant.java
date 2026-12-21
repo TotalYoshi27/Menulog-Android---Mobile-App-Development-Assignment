@@ -26,7 +26,7 @@ public class AdminAddRestaurant extends Fragment {
     // UI variables (linked to the layout):
     private TextView response;
 
-        // restaurant ID, Name, Food Style, Location, Minimum Order Charge
+    // restaurant ID, Name, Food Style, Location, Minimum Order Charge
     private EditText id, n, sf, loc, moc;
     private Button addButton, backButton;
     private Button selectRestaurantImageButton;
@@ -142,6 +142,17 @@ public class AdminAddRestaurant extends Fragment {
                 return; // returns toast statement - empty fields
             }
 
+            // Check that a restaurant logo has been selected
+            if (selectedImageUri == null) {
+                Toast.makeText(
+                        getContext(),
+                        "Please select a restaurant logo",
+                        Toast.LENGTH_SHORT
+                ).show();
+
+                return; // returns toast statement - no image selected
+            }
+
             // check that the minimum order charge is a valid number
             double minOrderCharge;
 
@@ -181,10 +192,8 @@ public class AdminAddRestaurant extends Fragment {
                     loc.getText().toString().trim(),
                     minOrderCharge,
 
-                    // Convert the selected image URI to a String if an image was chosen, otherwise set to null
-                    selectedImageUri != null
-                            ? selectedImageUri.toString()
-                            : null
+                    // the logo is required (checked above), so an image is always selected here
+                    selectedImageUri.toString()
             );
 
             // Insert succeeded: confirm to the user and reset the form

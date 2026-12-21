@@ -217,6 +217,17 @@ public class AdminAddFoodDish extends Fragment {
                 return; // returns toast statement - no restaurant selected
             }
 
+            // Check that a food/dish image has been selected
+            if (selectedImageUri == null) {
+                Toast.makeText(
+                        getContext(),
+                        "Please select a food/dish image",
+                        Toast.LENGTH_SHORT
+                ).show();
+
+                return; // returns toast statement - no image selected
+            }
+
             // the restaurant chosen in the dropdown
             String selectedRestaurant = resSpinner.getSelectedItem().toString();
 
@@ -245,10 +256,8 @@ public class AdminAddFoodDish extends Fragment {
                         ingred.getText().toString().trim(),
                         dishPrice,
 
-                        // Convert the selected image URI to a String if an image was chosen, otherwise set to null
-                        selectedImageUri != null
-                                ? selectedImageUri.toString()
-                                : null
+                        // the image is required (checked above), so an image is always selected here
+                        selectedImageUri.toString()
                 );
 
                 // Insert succeeded: confirm to the user and reset the form

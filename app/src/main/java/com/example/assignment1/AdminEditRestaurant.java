@@ -29,13 +29,13 @@ public class AdminEditRestaurant extends Fragment {
     // UI variables (linked to the layout):
     private TextView response;
 
-        // Restaurant Id, Name, Food Style, Location, Min Order Cost
+    // Restaurant Id, Name, Food Style, Location, Min Order Cost
     private EditText id, n, sf, loc, moc;
     private Button edit, delete, backButton;
     private Button selectRestaurantImageButton;
     private ImageView restaurantImage;
 
-        // switch that makes the restaurant active (visible to customers) or inactive
+    // switch that makes the restaurant active (visible to customers) or inactive
     private androidx.appcompat.widget.SwitchCompat activeSwitch;
 
     // Database manager:
@@ -251,6 +251,23 @@ public class AdminEditRestaurant extends Fragment {
         id.setEnabled(false);
     }
 
+    // Checks the restaurant has an image: a newly selected one, or the one already saved
+    private boolean hasImage() {
+
+        // Check if a new image has been selected
+        if (selectedImageUri != null) {
+            return true;
+        }
+
+        // Check if an existing image is saved
+        if (existingImageUri != null && !existingImageUri.trim().isEmpty()) {
+            return true;
+        }
+
+        // No image was found
+        return false;
+    }
+
     // Updating Restaurant Records
     private void updateResInfo() {
 
@@ -262,7 +279,7 @@ public class AdminEditRestaurant extends Fragment {
         String minOrderChargeText = moc.getText().toString().trim();
 
         // Make sure no fields are empty
-        if (name.isEmpty() || style.isEmpty()
+        if (restaurantID.isEmpty() || name.isEmpty() || style.isEmpty()
                 || location.isEmpty() || minOrderChargeText.isEmpty()) {
 
             Toast.makeText(
@@ -272,6 +289,17 @@ public class AdminEditRestaurant extends Fragment {
             ).show();
 
             return; // Input failed: empty fields
+        }
+
+        // Make sure the restaurant has an image (a newly selected one, or the one already saved)
+        if (!hasImage()) {
+            Toast.makeText(
+                    getContext(),
+                    "Please select a restaurant logo",
+                    Toast.LENGTH_SHORT
+            ).show();
+
+            return; // Input failed: no image
         }
 
         double minOrderCharge; // store minOrderCharge

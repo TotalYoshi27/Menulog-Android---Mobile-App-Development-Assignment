@@ -271,7 +271,6 @@ public class AdminEditFoodDish extends Fragment {
 
             cursor.close();
         } else {
-
             Toast.makeText(
                     getContext(),
                     "Food/Dish record could not be found",
@@ -287,6 +286,23 @@ public class AdminEditFoodDish extends Fragment {
         id.setEnabled(false);
     }
 
+    // Checks the food/dish has an image: a newly selected one, or the one already saved
+    private boolean hasImage() {
+
+        // Check if a new image has been selected
+        if (selectedImageUri != null) {
+            return true;
+        }
+
+        // Check if an existing image is saved
+        if (existingImageUri != null && !existingImageUri.trim().isEmpty()) {
+            return true;
+        }
+
+        // Return false if the restaurant has no image
+        return false;
+    }
+
     // Updating Food/Dish records
     private void updateFoodDishInfo() {
 
@@ -294,9 +310,9 @@ public class AdminEditFoodDish extends Fragment {
         String foodDishID = id.getText().toString().trim();
         String dishName = dn.getText().toString().trim();
 
-            // the restaurant chosen in the dropdown (empty if nothing can be chosen)
+        // the restaurant chosen in the dropdown (empty if nothing can be chosen)
         String restaurant;
-            // check that something is selected in the dropdown
+        // check that something is selected in the dropdown
         if (res.getSelectedItem() != null) {
             // something is selected, so use its text as the restaurant name
             restaurant = res.getSelectedItem().toString();
@@ -319,6 +335,16 @@ public class AdminEditFoodDish extends Fragment {
                     Toast.LENGTH_SHORT
             ).show();
             return;  // Input failed: empty fields
+        }
+
+        // make sure the food/dish has an image (a newly selected one, or the one already saved)
+        if (!hasImage()) {
+            Toast.makeText(
+                    getContext(),
+                    "Please select a food/dish image",
+                    Toast.LENGTH_SHORT
+            ).show();
+            return; // Input failed: no image
         }
 
         double dishPrice; // store price inputted
