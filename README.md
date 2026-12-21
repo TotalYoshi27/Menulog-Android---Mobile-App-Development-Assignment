@@ -88,10 +88,11 @@ The original 2025 project was mainly an administrator app. It could add, view, e
 | Customer app | Order screen made of text boxes to type an order into, with no menu, cart or saving | Customer home screen, ordering screen with cart and order summary, order confirmation, and a past orders screen |
 | Orders | Not saved | Saved to a `CustomerOrders` table; past orders show quantity, price and line total |
 | Database structure | Two separate database helpers (restaurants and food dishes), version 1 | One shared `AppDatabaseHelper` (version 12) with four tables, and a manager class for each table (users, restaurants, food dishes, orders) |
-| Sample data | None, records entered by hand | `DatabaseSeeder.java` inserts sample users, restaurants and dishes when the database is created |
+| Sample data | None, records entered by hand | `DatabaseSeeder.java` inserts sample users, restaurants, dishes and past orders when the database is created |
 | Availability | Not supported | Restaurants and dishes can be set active or inactive, and inactive ones are hidden from customers |
 | Images | None | Restaurant logos and dish images (loaded with Glide), selected from the device by the admin |
 | Admin food dishes | Add, view and clear all only (no way to edit or delete a single dish) | Add, view, edit and delete a single dish (`AdminEditFoodDish`), plus clear all, with a dropdown to choose the dish to edit |
+| Food dish restaurant | Restaurant name typed into a text box | Restaurant chosen from a dropdown of the existing restaurants (`No restaurant selected` must be changed before a dish can be added) |
 | Admin tables | Basic list | Centred tables with `($)` units, balanced column widths and full-width layout |
 | Code layout | Screens named `AddRestaurant`, `ViewFoodDish`, `OrderScreen` and so on | Renamed with `Admin` and `Customer` prefixes, with a description comment at the top of every file and commented variable declarations |
 
@@ -119,17 +120,25 @@ Screenshots of the app running on a Pixel 6 Pro emulator (API 36), using the see
 |:---:|:---:|:---:|
 | <img src="app_screenshots/admin-home-screen.png" alt="Admin Home" width="200"> | <img src="app_screenshots/admin-view-restaurant-screen.png" alt="View Restaurants" width="200"> | <img src="app_screenshots/admin-view-fooddish-screen.png" alt="View Food/Dish" width="200"> |
 
+**Select a record to edit**
+
+| Select Restaurant to Edit | Select Food/Dish to Edit |
+|:---:|:---:|
+| <img src="app_screenshots/admin-select-edit-restaurant-screen.png" alt="Select Restaurant to Edit" width="200"> | <img src="app_screenshots/admin-select-edit-fooddish-screen.png" alt="Select Food/Dish to Edit" width="200"> |
+
 **Restaurant management**
 
-| Add Restaurant | Select Restaurant to Edit | Edit Restaurant |
-|:---:|:---:|:---:|
-| <img src="app_screenshots/admin-add-restaurant-screen.png" alt="Add Restaurant" width="200"> | <img src="app_screenshots/admin-select-edit-restaurant-screen.png" alt="Select Restaurant to Edit" width="200"> | <img src="app_screenshots/admin-edit-restaurant-screen.png" alt="Edit Restaurant" width="200"> |
+| Add Restaurant | Add Restaurant (continued) | Edit Restaurant | Edit Restaurant (continued) |
+|:---:|:---:|:---:|:---:|
+| <img src="app_screenshots/admin-add-restaurant-screen-1.png" alt="Add Restaurant" width="200"> | <img src="app_screenshots/admin-add-restaurant-screen-2.png" alt="Add Restaurant (continued)" width="200"> | <img src="app_screenshots/admin-edit-restaurant-screen-1.png" alt="Edit Restaurant" width="200"> | <img src="app_screenshots/admin-edit-restaurant-screen-2.png" alt="Edit Restaurant (continued)" width="200"> |
 
 **Food/Dish management**
 
-| Add Food/Dish | Select Food/Dish to Edit | Edit Food/Dish |
-|:---:|:---:|:---:|
-| <img src="app_screenshots/admin-add-fooddish-screen.png" alt="Add Food/Dish" width="200"> | <img src="app_screenshots/admin-select-edit-fooddish-screen.png" alt="Select Food/Dish to Edit" width="200"> | <img src="app_screenshots/admin-edit-fooddish-screen.png" alt="Edit Food/Dish" width="200"> |
+| Add Food/Dish | Add Food/Dish (continued) | Edit Food/Dish | Edit Food/Dish (continued) |
+|:---:|:---:|:---:|:---:|
+| <img src="app_screenshots/admin-add-fooddish-screen-1.png" alt="Add Food/Dish" width="200"> | <img src="app_screenshots/admin-add-fooddish-screen-2.png" alt="Add Food/Dish (continued)" width="200"> | <img src="app_screenshots/admin-edit-fooddish-screen-1.png" alt="Edit Food/Dish" width="200"> | <img src="app_screenshots/admin-edit-fooddish-screen-2.png" alt="Edit Food/Dish (continued)" width="200"> |
+
+The Add and Edit screens are longer than the display, so each is shown twice: at the top and after scrolling down.
 
 ---
 
@@ -139,6 +148,8 @@ These accounts are created by the database seeder (passwords are stored as salte
 
 - **Customer:** `customer@gmail.com` / `customer123`
 - **Admin:** `admin@gmail.com` / `admin123`
+
+The sample customer account also comes with three sample past orders, so **View Past Orders** has records to show straight away.
 
 New customer accounts can also be created from the **Register** option on the login screen.
 
@@ -338,6 +349,8 @@ New customer accounts can also be created from the **Register** option on the lo
 - [ ] Automatically generate the next available food dish ID.
 - [ ] Allow administrators to enter food dish names.
 - [ ] Allow administrators to select associated restaurants.
+- [ ] Display "No restaurant selected" until a restaurant has been chosen.
+- [ ] Prevent adding a food dish until a restaurant has been selected.
 - [ ] Allow administrators to enter main ingredients.
 - [ ] Allow administrators to enter food dish prices.
 - [ ] Allow administrators to select a food dish image from the device.
@@ -350,6 +363,7 @@ New customer accounts can also be created from the **Register** option on the lo
 - [ ] Retrieve the selected food dish information.
 - [ ] Prepopulate the editing form with existing information.
 - [ ] Allow administrators to update food dish details.
+- [ ] Allow administrators to change the associated restaurant from a list of existing restaurants.
 - [ ] Allow administrators to switch a food dish between active and inactive.
 - [ ] Save updated food dish information to SQLite.
 - [ ] Display a success or error message.
@@ -433,7 +447,7 @@ Each manager is responsible for one table and supports reading, inserting, updat
 
 ### Database Seeding
 
-The `DatabaseSeeder.java` class automatically inserts sample users, restaurants and food dishes when the database is first created.
+The `DatabaseSeeder.java` class automatically inserts sample users, restaurants, food dishes and past orders when the database is first created.
 
 Sample users include:
 
@@ -454,6 +468,12 @@ Sample food dishes include:
 - Chilli Basil Fried Rice
 - Chicken and Tomato Pasta
 - Pad Thai
+
+Sample past orders (for `customer@gmail.com`) include:
+
+- Krabby Patty x2, Cucumber and Tomato Salad x1
+- Chilli Basil Fried Rice x2
+- Krabby Patty x3, Chilli Basil Fried Rice x1
 
 The seeder uses conflict-ignore behaviour to prevent existing records from being overwritten when sample data is inserted.
 
@@ -586,7 +606,7 @@ When the database is created, `AppDatabaseHelper.onCreate()`:
 2. Creates the `FoodDish` table.
 3. Creates the `Users` table.
 4. Creates the `CustomerOrders` table.
-5. Calls `DatabaseSeeder.seedDatabase()`, which inserts the sample users, restaurants and food dishes.
+5. Calls `DatabaseSeeder.seedDatabase()`, which inserts the sample users, restaurants, food dishes and past orders.
 
 ### Database Version
 
@@ -608,7 +628,7 @@ To reset the local application database and restore the original sample data fro
 4. Tap **Clear storage**. (Uninstalling the application from the emulator or device also works.)
 5. Run the app again in Android Studio by pressing the green **Run** button.
 6. The SQLite database will be created again.
-7. The database seeder will insert the original sample users, restaurants and food dishes.
+7. The database seeder will insert the original sample accounts (admin and customer), restaurants and food dishes, plus the sample customer's three past orders.
 
 **Note:** Resetting the application data will also remove registered customers, previously saved customer orders and administrator changes.
 
@@ -686,7 +706,7 @@ Assignment1/
 │   │   │   │   ├── layout/
 │   │   │   │   │   ├── activity_home_screen.xml
 │   │   │   │   │   ├── activity_login_screen.xml
-│   │   │   │   │   ├── activity_register_customer_screen.xml
+│   │   │   │   │   ├── activity_customer_register_screen.xml
 │   │   │   │   │   ├── activity_admin_main_screen.xml
 │   │   │   │   │   ├── activity_admin_restaurant_screen.xml
 │   │   │   │   │   ├── activity_admin_food_dish_screen.xml
@@ -779,11 +799,11 @@ The `app/src/main/java/com/example/assignment1/` directory contains the Java cla
 **Supporting Classes**
 
 - `CustomAdapter.java` → RecyclerView adapter for displaying the admin record tables.
-- `DatabaseSeeder.java` → Inserts initial sample users, restaurants and food dishes.
+- `DatabaseSeeder.java` → Inserts initial sample users, restaurants, food dishes and past orders.
 - `PasswordHasher.java` → Hashes passwords with a random salt (PBKDF2) and checks typed passwords against them.
 - `AppDatabaseHelper.java` → Creates, upgrades and seeds the single shared database.
 - `UserDatabaseManager.java` → Registers customers and checks logins in the `Users` table.
-- `RestaurantDatabaseManager.java` → Handles restaurant database operations.
+- `RestaurantDatabaseManager.java` → Handles restaurant database operations, including the restaurant names used by the food dish dropdowns.
 - `FoodDishDatabaseManager.java` → Handles food dish database operations, dish prices and dish/restaurant images.
 - `OrderDatabaseManager.java` → Saves and retrieves customer orders.
 
@@ -808,10 +828,10 @@ The database functionality is separated into dedicated manager classes, one per 
 |---|---|
 | `AppDatabaseHelper.java` | Creates, upgrades and seeds the shared database |
 | `UserDatabaseManager.java` | Customer registration and admin/customer login checks |
-| `RestaurantDatabaseManager.java` | Restaurant CRUD operations and availability |
+| `RestaurantDatabaseManager.java` | Restaurant CRUD operations, availability and the list of restaurant names used by the food dish dropdowns |
 | `FoodDishDatabaseManager.java` | Food dish CRUD operations, availability, prices and images |
 | `OrderDatabaseManager.java` | Customer order storage and retrieval |
-| `DatabaseSeeder.java` | Initial sample database records |
+| `DatabaseSeeder.java` | Initial sample users, restaurants, food dishes and past orders |
 | `PasswordHasher.java` | Password hashing and checking |
 
 ---
@@ -877,6 +897,8 @@ Stores confirmed customer orders.
 
 The application associates food dishes with restaurants through the restaurant name stored in the `FoodDish` table.
 
+When a food dish is added or edited, the administrator chooses its restaurant from a dropdown of the existing restaurants, but the restaurant's name is what gets stored. Renaming a restaurant therefore does not update the restaurant name saved on its existing food dishes.
+
 Customer orders are linked to customers through the customer's email, and store the selected food dish names and quantities as order details, together with the order date and total price.
 
 The past orders screen looks up each dish's current price from the `FoodDish` table, so the price shown is the dish's current price rather than the price at the time of the order.
@@ -892,7 +914,8 @@ The application uses SQLite queries to retrieve active restaurants and food dish
 - SQLite provides persistent local data storage.
 - A single `SQLiteOpenHelper` (`AppDatabaseHelper`) manages database creation and upgrades for every table.
 - Users, restaurants, food dishes and orders are managed through separate database manager classes.
-- Initial sample records are inserted through `DatabaseSeeder.java`.
+- Initial sample records, including past orders for the sample customer, are inserted through `DatabaseSeeder.java`.
+- A food dish's restaurant is chosen from a dropdown of the existing restaurants, so a restaurant must exist before a food dish can be added.
 - Restaurant and food dish IDs are generated using the next available numeric ID.
 - Restaurant and food dish availability is controlled through an active/inactive status.
 - Customers only see active restaurants and available food dishes.
