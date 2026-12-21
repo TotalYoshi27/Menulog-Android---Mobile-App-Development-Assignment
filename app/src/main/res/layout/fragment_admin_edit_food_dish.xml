@@ -87,48 +87,93 @@
                 android:textSize="18sp"
                 android:textStyle="bold" />
 
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:text="Food/Dish ID"
+                android:textColor="#777786"
+                android:textSize="13sp" />
+
             <EditText
                 android:id="@+id/food_dish_ID_txt"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Food/Dish ID"
                 android:inputType="text"
                 android:minHeight="56dp"
                 android:enabled="false"
                 android:singleLine="true" />
 
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:text="Food/Dish Name"
+                android:textColor="#777786"
+                android:textSize="13sp" />
+
             <EditText
                 android:id="@+id/dish_name_txt"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Dish Name"
                 android:inputType="textCapWords"
                 android:minHeight="56dp"
                 android:singleLine="true" />
 
-            <EditText
-                android:id="@+id/restaurant_txt"
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Restaurant"
-                android:inputType="textCapWords"
-                android:minHeight="56dp"
-                android:singleLine="true" />
+                android:layout_marginTop="10dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:text="Restaurant"
+                android:textColor="#777786"
+                android:textSize="13sp" />
+
+            <Spinner
+                android:id="@+id/food_dish_restaurant_spinner"
+                style="@style/Widget.AppCompat.Spinner.Underlined"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginBottom="4dp"
+                android:minHeight="48dp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:text="Main Ingredients"
+                android:textColor="#777786"
+                android:textSize="13sp" />
 
             <EditText
                 android:id="@+id/main_ingredients_txt"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Main Ingredients"
                 android:inputType="textCapSentences"
                 android:minHeight="56dp"
                 android:singleLine="true" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:text="Price ($)"
+                android:textColor="#777786"
+                android:textSize="13sp" />
 
             <EditText
                 android:id="@+id/price_txt"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Price ($)"
                 android:inputType="numberDecimal"
                 android:minHeight="56dp"
                 android:singleLine="true" />

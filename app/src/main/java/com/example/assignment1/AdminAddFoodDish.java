@@ -1,7 +1,7 @@
-
 package com.example.assignment1;
 
 import android.net.Uri;
+import android.graphics.Color;
 import android.os.Bundle;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -11,30 +11,36 @@ import androidx.fragment.app.Fragment;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.util.ArrayList;
+
 /*
     This file is the admin screen (fragment), responsible for adding a new food/dish record,
-    including its food/dish ID, name of food/dish, restaurant name, ingredients used in food/dish,
-    price of food/dish and image of the food/dish.
+    including its food/dish ID, name of food/dish, restaurant (chosen from the existing restaurants),
+    ingredients used in food/dish, price of food/dish and image of the food/dish.
  */
 public class AdminAddFoodDish extends Fragment {
 
     // UI variables (linked to the layout):
     private TextView response;
 
-        // fooddish ID, FoodDish Name, Restaurant Name, Ingredients, Price
-    private EditText id, name, resName, ingred, price;
+    // fooddish ID, FoodDish Name, Ingredients, Price
+    private EditText id, name, ingred, price;
+    private Spinner resSpinner; // dropdown of the existing restaurant names
     private Button addButton, backButton;
     private Button selectImageButton;
     private ImageView foodDishImage;
 
-    // Database manager:
+    // Database managers:
     private FoodDishDatabaseManager mydManager1;
+    private RestaurantDatabaseManager resManager;
 
     // To store the selected food/dish image:
     private Uri selectedImageUri;
@@ -106,9 +112,8 @@ public class AdminAddFoodDish extends Fragment {
         id.setCursorVisible(false);
         id.setClickable(false);
 
-        // link the dish name, restaurant, ingredients and price fields
+        // link the dish name, ingredients and price fields
         name = addViewFoodDish.findViewById(R.id.food_dish_name_txt);
-        resName = addViewFoodDish.findViewById(R.id.restaurant_txt);
         ingred = addViewFoodDish.findViewById(R.id.ingredients_txt);
         price = addViewFoodDish.findViewById(R.id.price_txt);
 
@@ -120,6 +125,64 @@ public class AdminAddFoodDish extends Fragment {
         // hide the response message area
         response.setVisibility(View.GONE);
 
+        // fill the restaurant dropdown with the names of the existing restaurants
+        resSpinner = addViewFoodDish.findViewById(R.id.food_dish_restaurant_spinner);
+        resManager = new RestaurantDatabaseManager(requireContext());
+        ArrayList<String> restaurantNames = resManager.getRestaurantNames();
+
+        // the first item is a placeholder, so the administrator has to choose a restaurant themselves
+        ArrayList<String> restaurantOptions = new ArrayList<>();
+        restaurantOptions.add("No restaurant selected");
+        restaurantOptions.addAll(restaurantNames);
+
+        // colours for the grey placeholder and the normal restaurant names
+        final int placeholderColour = Color.parseColor("#888896");
+        final int textColour = Color.parseColor("#202033");
+
+        ArrayAdapter<String> restaurantAdapter = new ArrayAdapter<String>(
+                requireContext(),
+                android.R.layout.simple_spinner_item,
+                restaurantOptions
+        ) {
+            // the placeholder cannot be picked from the open list
+            @Override
+            public boolean isEnabled(int position) {
+                return position != 0;
+            }
+
+            // show the placeholder in grey (like hint text) when it is the selected item
+            @Override
+            public View getView(int position, View convertView, ViewGroup parent) {
+                TextView item = (TextView) super.getView(position, convertView, parent);
+                item.setTextColor(position == 0 ? placeholderColour : textColour);
+                return item;
+            }
+
+            // show the placeholder in grey in the open list as well
+            @Override
+            public View getDropDownView(int position, View convertView, ViewGroup parent) {
+                TextView item = (TextView) super.getDropDownView(position, convertView, parent);
+                item.setTextColor(position == 0 ? placeholderColour : textColour);
+                return item;
+            }
+        };
+
+        restaurantAdapter.setDropDownViewResource(
+                android.R.layout.simple_spinner_dropdown_item
+        );
+
+        resSpinner.setAdapter(restaurantAdapter);
+
+        // a food/dish must belong to a restaurant, so stop adding if none exist yet
+        if (restaurantNames.isEmpty()) {
+            addButton.setEnabled(false);
+            Toast.makeText(
+                    getContext(),
+                    "No restaurants available. Please add a restaurant first",
+                    Toast.LENGTH_SHORT
+            ).show();
+        }
+
         // to select a food/dish image
         selectImageButton.setOnClickListener(v -> {
             imagePicker.launch(new String[]{"image/*"});
@@ -130,7 +193,6 @@ public class AdminAddFoodDish extends Fragment {
             // Check that the required fields have been entered
             if (id.getText().toString().trim().isEmpty()
                     || name.getText().toString().trim().isEmpty()
-                    || resName.getText().toString().trim().isEmpty()
                     || ingred.getText().toString().trim().isEmpty()
                     || price.getText().toString().trim().isEmpty()) {
 
@@ -142,6 +204,21 @@ public class AdminAddFoodDish extends Fragment {
 
                 return; // returns toast statement - empty fields
             }
+
+            // a restaurant must be chosen (the first item is the "No restaurant selected" placeholder)
+            if (resSpinner.getSelectedItemPosition() == 0) {
+
+                Toast.makeText(
+                        getContext(),
+                        "Please select a restaurant",
+                        Toast.LENGTH_SHORT
+                ).show();
+
+                return; // returns toast statement - no restaurant selected
+            }
+
+            // the restaurant chosen in the dropdown
+            String selectedRestaurant = resSpinner.getSelectedItem().toString();
 
             try {
                 // convert the typed price into a number
@@ -164,7 +241,7 @@ public class AdminAddFoodDish extends Fragment {
                 boolean recInserted = mydManager1.addRowFoodDish(
                         id.getText().toString().trim(),
                         name.getText().toString().trim(),
-                        resName.getText().toString().trim(),
+                        selectedRestaurant,
                         ingred.getText().toString().trim(),
                         dishPrice,
 
@@ -186,7 +263,7 @@ public class AdminAddFoodDish extends Fragment {
                     // clear the form and generate the next available ID
                     id.setText(mydManager1.getNextFoodDishID());
                     name.setText("");
-                    resName.setText("");
+                    resSpinner.setSelection(0); // back to the "No restaurant selected" placeholder
                     ingred.setText("");
                     price.setText("");
 

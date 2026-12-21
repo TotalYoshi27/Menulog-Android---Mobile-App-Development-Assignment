@@ -192,6 +192,26 @@ public class RestaurantDatabaseManager {
                 " ORDER BY CAST(Restaurant_ID AS INTEGER) ASC", null);
     }
 
+    // Returns just the name of every restaurant (used for the restaurant dropdown on the food/dish screens).
+    public ArrayList<String> getRestaurantNames() {
+        // list that will hold each restaurant name
+        ArrayList<String> restaurantNames = new ArrayList<>();
+
+        // read every restaurant row, then keep only its Name column
+        Cursor cursor = getAllResRecords();
+
+        try {
+            // loop through each row, moving to the next one until there are none left
+            while (cursor.moveToNext()) {
+                // get the value in the Name column and add it to the list
+                restaurantNames.add(cursor.getString(cursor.getColumnIndexOrThrow("Name")));
+            }
+        } finally {
+            cursor.close();
+        }
+        return restaurantNames; // return the list of restaurant names
+    }
+
     // Returns the single restaurant row that matches the given ID.
     public Cursor getResByID(String resID) {
         SQLiteDatabase db = this.helper.getReadableDatabase();

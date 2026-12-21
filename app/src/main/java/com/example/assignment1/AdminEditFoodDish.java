@@ -12,35 +12,45 @@ import androidx.fragment.app.Fragment;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import com.bumptech.glide.Glide;
 
+import java.util.ArrayList;
+
 /*
     This file is the admin screen (fragment), responsible for editing or deleting an existing
-    food/dish record, including its name of dish, name of restaurant, ingredients, price,
-    image of dish, and active status.
+    food/dish record, including its name of dish, restaurant (chosen from the existing restaurants),
+    ingredients, price, image of dish, and active status.
  */
 public class AdminEditFoodDish extends Fragment {
 
     // UI variables (linked to the layout):
     private TextView response;
 
-        // food/dish ID, Dish Name, Restaurant Name, Ingredients, Price
-    private EditText id, dn, res, ingredients, price;
+    // food/dish ID, Dish Name, Ingredients, Price
+    private EditText id, dn, ingredients, price;
+    private Spinner res; // dropdown of the existing restaurant names
     private Button edit, delete, backButton;
     private Button selectImageButton;
     private ImageView foodDishImage;
 
-        // switch that makes the food/dish active (visible to customers) or inactive
+    // switch that makes the food/dish active (visible to customers) or inactive
     private androidx.appcompat.widget.SwitchCompat activeSwitch;
 
-    // Database manager:
+    // Database managers:
     private FoodDishDatabaseManager FoodDishDatabase;
+    private RestaurantDatabaseManager RestaurantDatabase;
+
+    // Restaurant names shown in the dropdown, and the adapter that displays them:
+    private ArrayList<String> restaurantNames;
+    private ArrayAdapter<String> restaurantAdapter;
 
     // To store the existing and selected Food/Dish image:
     private String existingImageUri;
@@ -112,10 +122,10 @@ public class AdminEditFoodDish extends Fragment {
         // hide the response message area
         response.setVisibility(View.GONE);
 
-        // link the ID, name, restaurant, ingredients and price fields
+        // link the ID, name, restaurant dropdown, ingredients and price fields
         id = editView.findViewById(R.id.food_dish_ID_txt);
         dn = editView.findViewById(R.id.dish_name_txt);
-        res = editView.findViewById(R.id.restaurant_txt);
+        res = editView.findViewById(R.id.food_dish_restaurant_spinner);
         ingredients = editView.findViewById(R.id.main_ingredients_txt);
         price = editView.findViewById(R.id.price_txt);
 
@@ -128,6 +138,22 @@ public class AdminEditFoodDish extends Fragment {
         foodDishImage = editView.findViewById(R.id.food_dish_image);
 
         FoodDishDatabase = new FoodDishDatabaseManager(requireContext());
+        RestaurantDatabase = new RestaurantDatabaseManager(requireContext());
+
+        // fill the restaurant dropdown with the names of the existing restaurants
+        restaurantNames = RestaurantDatabase.getRestaurantNames();
+
+        restaurantAdapter = new ArrayAdapter<>(
+                requireContext(),
+                android.R.layout.simple_spinner_item,
+                restaurantNames
+        );
+
+        restaurantAdapter.setDropDownViewResource(
+                android.R.layout.simple_spinner_dropdown_item
+        );
+
+        res.setAdapter(restaurantAdapter);
 
         // to select a new Food/Dish image
         selectImageButton.setOnClickListener(v -> {
@@ -200,7 +226,20 @@ public class AdminEditFoodDish extends Fragment {
             // Copy each column of the row into the matching form field.
             id.setText(cursor.getString(cursor.getColumnIndexOrThrow("food_dish_ID")));
             dn.setText(cursor.getString(cursor.getColumnIndexOrThrow("dish_name")));
-            res.setText(cursor.getString(cursor.getColumnIndexOrThrow("restaurant")));
+
+            // select this food/dish's saved restaurant in the dropdown
+            String savedRestaurant = cursor.getString(cursor.getColumnIndexOrThrow("restaurant"));
+
+            if (savedRestaurant != null) {
+                // if the saved restaurant is no longer in the list (e.g. it was renamed or deleted), add it so the saved value is not lost
+                if (!restaurantNames.contains(savedRestaurant)) {
+                    restaurantNames.add(savedRestaurant);
+                    restaurantAdapter.notifyDataSetChanged();
+                }
+
+                res.setSelection(restaurantNames.indexOf(savedRestaurant));
+            }
+
             ingredients.setText(cursor.getString(cursor.getColumnIndexOrThrow("main_ingredients")));
             price.setText(String.valueOf(cursor.getDouble(cursor.getColumnIndexOrThrow("price"))));
 
@@ -254,7 +293,18 @@ public class AdminEditFoodDish extends Fragment {
         // read the current values from the form
         String foodDishID = id.getText().toString().trim();
         String dishName = dn.getText().toString().trim();
-        String restaurant = res.getText().toString().trim();
+
+            // the restaurant chosen in the dropdown (empty if nothing can be chosen)
+        String restaurant;
+            // check that something is selected in the dropdown
+        if (res.getSelectedItem() != null) {
+            // something is selected, so use its text as the restaurant name
+            restaurant = res.getSelectedItem().toString();
+        } else {
+            // nothing is selected, so leave the restaurant name empty
+            restaurant = "";
+        }
+
         String mainIngredients = ingredients.getText().toString().trim();
         String priceText = price.getText().toString().trim();
 
