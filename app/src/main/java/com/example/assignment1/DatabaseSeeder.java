@@ -88,7 +88,7 @@ public class DatabaseSeeder {
                 "Krusty Krab",
                 "Fast",
                 "Bikini Bottom",
-                4.00,
+                10.00,
                 true,
                 drawableLink("krusty_krab_logo")
         );
@@ -99,7 +99,7 @@ public class DatabaseSeeder {
                 "Woolworths",
                 "Salad",
                 "Narellan",
-                3.00,
+                12.00,
                 true,
                 drawableLink("woolies_logo")
         );
@@ -121,7 +121,7 @@ public class DatabaseSeeder {
                 "Coles",
                 "Fast Food",
                 "Sydney",
-                3.00,
+                10.00,
                 false,
                 drawableLink("coles_logo")
         );
@@ -190,13 +190,13 @@ public class DatabaseSeeder {
     // (inserted oldest first, so the newest order gets the highest order number and is listed first)
     private static void seedOrders(SQLiteDatabase db) {
 
-        // 2 Krabby Patty ($4.00 each) + 1 Cucumber and Tomato Salad ($3.00) = $11.00
+        // 3 Krabby Patty ($4.00 each) + 4 Cucumber and Tomato Salad ($3.00 each) = $24.00
         insertOrder(
                 db,
                 CUSTOMER_EMAIL,
                 "12/11/2026 12:15",
-                "Krabby Patty x2, Cucumber and Tomato Salad x1",
-                11.00
+                "Krabby Patty x3, Cucumber and Tomato Salad x4",
+                24.00
         );
 
         // 2 Chilli Basil Fried Rice ($19.10 each) = $38.20
