@@ -1,4 +1,3 @@
-
 package com.example.assignment1;
 
 import android.database.Cursor;
@@ -19,22 +18,23 @@ import java.util.ArrayList;
 import java.util.List;
 
 /*
-    This file is the admin screen (fragment), responsible for choosing which food/dish ID to edit
-    from a dropdown.
+    This file is the admin screen (fragment), responsible for choosing which food/dish to edit
+    from a dropdown that shows each food/dish's ID and name.
  */
 public class AdminSelectEditFoodDish extends Fragment {
 
     // UI variables (linked to the layout):
-    private Spinner foodDishSpinner; // dropdown of food/dish IDs
+    private Spinner foodDishSpinner; // dropdown of food/dish IDs and names
     private Button editFoodDishButton, backToViewFoodDishButton;
 
     // Database manager:
     private FoodDishDatabaseManager mydManager;
 
-    // The food/dish IDs shown in the dropdown:
+    // The food/dish IDs (used to open the edit screen) and the "ID - Name" text shown in the dropdown:
     private List<String> foodDishID;
+    private List<String> foodDishLabels;
 
-    // Builds the screen: fills the dropdown with food/dish IDs and sets up the Edit and Back buttons
+    // Builds the screen: fills the dropdown with food/dish IDs and names and sets up the Edit and Back buttons
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
@@ -56,29 +56,37 @@ public class AdminSelectEditFoodDish extends Fragment {
                 requireActivity().getSupportFragmentManager().popBackStack()
         );
 
-        // open the database and prepare an empty list for the IDs
+        // open the database and prepare empty lists for the IDs and the dropdown text
         mydManager = new FoodDishDatabaseManager(requireContext());
         foodDishID = new ArrayList<>();
+        foodDishLabels = new ArrayList<>();
 
-        // Retrieve all Food/Dish IDs from FoodDishDatabaseManager
+        // Retrieve all Food/Dish IDs and names from FoodDishDatabaseManager
         Cursor cursor = mydManager.getAllFoodDishRecords();
         if (cursor != null) {
             while (cursor.moveToNext()) {
                 // read this row's food_dish_ID (column 0) and add it to the list.
                 String foodDishId = cursor.getString(
-                            cursor.getColumnIndexOrThrow("food_dish_ID")
+                        cursor.getColumnIndexOrThrow("food_dish_ID")
                 );
 
                 foodDishID.add(foodDishId);
+
+                // read this row's dish_name and join it to the ID for the dropdown, e.g. "1 - Krabby Patty"
+                String foodDishName = cursor.getString(
+                        cursor.getColumnIndexOrThrow("dish_name")
+                );
+
+                foodDishLabels.add(foodDishId + " - " + foodDishName);
             }
             cursor.close();
         }
 
-        // set up Spinner with existing Food/Dish IDs
+        // set up Spinner with the existing Food/Dish IDs and names
         ArrayAdapter<String> adapter = new ArrayAdapter<>(
                 requireContext(),
                 android.R.layout.simple_spinner_item,
-                foodDishID
+                foodDishLabels
         );
 
         adapter.setDropDownViewResource(
@@ -113,8 +121,8 @@ public class AdminSelectEditFoodDish extends Fragment {
                     return;
                 }
 
-                // get the ID currently chosen in the dropdown
-                String selectedFoodDishId = foodDishSpinner.getSelectedItem().toString();
+                // get the ID of the food/dish currently chosen in the dropdown
+                String selectedFoodDishId = foodDishID.get(foodDishSpinner.getSelectedItemPosition());
 
                 // package the chosen ID so the edit fragment can read it
                 Bundle bundle = new Bundle();

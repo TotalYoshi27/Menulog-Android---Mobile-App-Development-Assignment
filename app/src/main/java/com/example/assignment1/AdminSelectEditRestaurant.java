@@ -19,22 +19,23 @@ import android.widget.Button;
 import android.widget.Toast;
 
 /*
-    This file is the admin screen (fragment), responsible for choosing which restaurant ID to edit
-    from a dropdown.
+    This file is the admin screen (fragment), responsible for choosing which restaurant to edit
+    from a dropdown that shows each restaurant's ID and name.
  */
 public class AdminSelectEditRestaurant extends Fragment {
 
     // UI variables (linked to the layout):
-    private Spinner restaurantSpinner; // dropdown of restaurant IDs
+    private Spinner restaurantSpinner; // dropdown of restaurant IDs and names
     private Button editRestaurantButton, backToViewResButton;
 
     // Database manager:
     private RestaurantDatabaseManager mydManager;
 
-    // The restaurant IDs shown in the dropdown:
+    // The restaurant IDs (used to open the edit screen) and the "ID - Name" text shown in the dropdown:
     private List<String> restaurantID;
+    private List<String> restaurantLabels;
 
-    // Builds the screen: fills the dropdown with restaurant IDs and sets up the Edit and Back buttons
+    // Builds the screen: fills the dropdown with restaurant IDs and names and sets up the Edit and Back buttons
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
@@ -51,26 +52,31 @@ public class AdminSelectEditRestaurant extends Fragment {
                 requireActivity().getSupportFragmentManager().popBackStack()
         );
 
-        // open the database and prepare an empty list for the IDs
+        // open the database and prepare empty lists for the IDs and the dropdown text
         mydManager = new RestaurantDatabaseManager(getContext());
         restaurantID = new ArrayList<>();
+        restaurantLabels = new ArrayList<>();
 
-        // retrieve all Restaurant IDs from RestaurantDatabaseManager
+        // retrieve all Restaurant IDs and names from RestaurantDatabaseManager
         Cursor cursor = mydManager.getAllResRecords();
         if (cursor != null) {
             while (cursor.moveToNext()) {
                 // read this row's restaurant_ID (column 0) and add it to the list.
                 String restaurantId = cursor.getString(0);
                 restaurantID.add(restaurantId);
+
+                // read this row's Name and join it to the ID for the dropdown, e.g. "1 - Krusty Krab"
+                String restaurantName = cursor.getString(cursor.getColumnIndexOrThrow("Name"));
+                restaurantLabels.add(restaurantId + " - " + restaurantName);
             }
             cursor.close();
         }
 
-        // set up Spinner with existing Restaurant IDs
+        // set up Spinner with the existing Restaurant IDs and names
         ArrayAdapter<String> adapter = new ArrayAdapter<>(
                 requireContext(),
                 android.R.layout.simple_spinner_item,
-                restaurantID
+                restaurantLabels
         );
 
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
@@ -93,8 +99,8 @@ public class AdminSelectEditRestaurant extends Fragment {
                     return;
                 }
 
-                // get the ID currently chosen in the dropdown
-                String selectedRestaurantId = restaurantSpinner.getSelectedItem().toString();
+                // get the ID of the restaurant currently chosen in the dropdown
+                String selectedRestaurantId = restaurantID.get(restaurantSpinner.getSelectedItemPosition());
 
                 // package the chosen ID so the edit fragment can read it
                 Bundle bundle = new Bundle();
