@@ -91,7 +91,7 @@ The original 2024 project was mainly an administrator app. It could add, view, e
 | Sample data | None, records entered by hand                                                       | `DatabaseSeeder.java` inserts sample users, restaurants, dishes and past orders when the database is created |
 | Availability | Not supported                                                                       | Restaurants and dishes can be set active or inactive, and inactive ones are hidden from customers |
 | Images | None                                                                                | Restaurant logos and dish images (loaded with Glide), selected from the device by the admin |
-| Admin food dishes | Add, view and clear all only (no way to edit or delete a single dish)               | Add, view, edit and delete a single dish (`AdminEditFoodDish`), plus clear all, with a dropdown to choose the dish to edit |
+| Admin food dishes | Add, view and clear all only (no way to edit or delete a single dish)               | Add, view, edit and delete a single dish (`AdminEditFoodDish`), plus clear all, with a dropdown of IDs and names to choose the dish to edit |
 | Food dish restaurant | Restaurant name typed into a text box                                               | Restaurant chosen from a dropdown of the existing restaurants (`No restaurant selected` must be changed before a dish can be added) |
 | Admin tables | Basic list                                                                          | Centred tables with `($)` units, balanced column widths and full-width layout |
 | Code layout | Screens named `AddRestaurant`, `ViewFoodDish`, `OrderScreen` and so on              | Renamed with `Admin` and `Customer` prefixes, with a description comment at the top of every file and commented variable declarations |
@@ -130,7 +130,7 @@ After logging in as an administrator, **Admin Home** offers **Restaurant Managem
 |:---:|:---:|:---:|:---:|
 | <img src="app_screenshots/admin-home-screen.png" alt="Admin Home" width="200"> | <img src="app_screenshots/admin-view-restaurant-screen.png" alt="View Restaurants" width="200"> | <img src="app_screenshots/admin-add-restaurant-screen-1.png" alt="Add Restaurant" width="200"> | <img src="app_screenshots/admin-add-restaurant-screen-2.png" alt="Add Restaurant (continued)" width="200"> |
 
-**Edit Restaurant Record** opens the select screen. Choosing a restaurant and pressing **Edit Restaurant** opens its edit screen.
+**Edit Restaurant Record** opens the select screen. Each option shows the restaurant's ID and name. Choosing a restaurant and pressing **Edit Restaurant** opens its edit screen.
 
 | Select Restaurant to Edit | Edit Restaurant | Edit Restaurant (continued) |
 |:---:|:---:|:---:|
@@ -144,7 +144,7 @@ After logging in as an administrator, **Admin Home** offers **Restaurant Managem
 |:---:|:---:|:---:|
 | <img src="app_screenshots/admin-view-fooddish-screen.png" alt="View Food/Dish" width="200"> | <img src="app_screenshots/admin-add-fooddish-screen-1.png" alt="Add Food/Dish" width="200"> | <img src="app_screenshots/admin-add-fooddish-screen-2.png" alt="Add Food/Dish (continued)" width="200"> |
 
-**Edit Food/Dish Record** opens the select screen. Choosing a food/dish and pressing **Edit Food/Dish** opens its edit screen.
+**Edit Food/Dish Record** opens the select screen. Each option shows the food/dish's ID and name. Choosing a food/dish and pressing **Edit Food/Dish** opens its edit screen.
 
 | Select Food/Dish to Edit | Edit Food/Dish | Edit Food/Dish (continued) |
 |:---:|:---:|:---:|
@@ -320,7 +320,7 @@ New customer accounts can also be created from the **Register** option on the lo
 
 **Edit Restaurants**
 
-- [ ] Allow administrators to select an existing restaurant using its ID.
+- [ ] Allow administrators to select an existing restaurant from a dropdown showing its ID and name.
 - [ ] Retrieve the selected restaurant's information.
 - [ ] Prepopulate the editing form with existing information.
 - [ ] Allow administrators to update restaurant details.
@@ -371,7 +371,7 @@ New customer accounts can also be created from the **Register** option on the lo
 
 **Edit Food Dishes**
 
-- [ ] Allow administrators to select an existing food dish using its ID.
+- [ ] Allow administrators to select an existing food dish from a dropdown showing its ID and name.
 - [ ] Retrieve the selected food dish information.
 - [ ] Prepopulate the editing form with existing information.
 - [ ] Allow administrators to update food dish details.
@@ -483,7 +483,7 @@ Sample food dishes include:
 
 Sample past orders (for `customer@gmail.com`) include:
 
-- Krabby Patty x2, Cucumber and Tomato Salad x1
+- Krabby Patty x3, Cucumber and Tomato Salad x4
 - Chilli Basil Fried Rice x2
 - Krabby Patty x3, Chilli Basil Fried Rice x1
 
@@ -801,11 +801,11 @@ The `app/src/main/java/com/example/assignment1/` directory contains the Java cla
 - `AdminFoodDishScreen.java` → Food dish management navigation.
 - `AdminAddRestaurant.java` → Adds restaurant records.
 - `AdminEditRestaurant.java` → Updates or deletes restaurant records.
-- `AdminSelectEditRestaurant.java` → Selects a restaurant for editing.
+- `AdminSelectEditRestaurant.java` → Selects a restaurant for editing from a dropdown of IDs and names.
 - `AdminViewRestaurant.java` → Displays restaurant records.
 - `AdminAddFoodDish.java` → Adds food dish records.
 - `AdminEditFoodDish.java` → Updates or deletes food dish records.
-- `AdminSelectEditFoodDish.java` → Selects a food dish for editing.
+- `AdminSelectEditFoodDish.java` → Selects a food dish for editing from a dropdown of IDs and names.
 - `AdminViewFoodDish.java` → Displays food dish records.
 
 **Supporting Classes**
