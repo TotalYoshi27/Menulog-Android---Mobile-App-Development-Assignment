@@ -9,7 +9,7 @@
 
 The goal of this assignment is to design and develop a fully functional **Android food ordering application called MenuLog** that allows customers to register, log in, browse restaurants, view available food dishes, create orders and access their previous orders, while administrators manage restaurant and food dish records.
 
-This project builds upon a Mobile App Development assignment that I built from scratch as part of my studies at Western Sydney University in 2024. In 2026, I returned to that original work and improved it into this version, turning an administrator-focused app with hardcoded logins and manually entered orders into a complete food ordering app. Customers can now register, browse, order and review their own past orders, passwords are hashed, the database is restructured, images are supported, and the admin screens were extended and polished. See [Updates from the Original Project](#updates-from-the-original-project) for the full list.
+This project builds upon a Mobile App Development assignment that I built from scratch as part of my studies at Western Sydney University in 2024. In 2026, I returned to that original work and improved it into this current version, turning an administrator-focused app with hardcoded logins and manually entered orders into a complete food ordering app. Customers can now register, browse, order and review their own past orders, passwords are hashed, the database is restructured, images are supported, and the admin screens were extended and polished. See [Updates from the Original Project](#updates-from-the-original-project) for the full list.
 
 The application uses a single SQLite database to store users, restaurant information, food dishes and customer orders. It provides separate interfaces for administrators and customers, with login authentication determining which features are available.
 
@@ -17,10 +17,11 @@ The application uses a single SQLite database to store users, restaurant informa
 
 1. [Application Overview](#application-overview)
 2. [Updates from the Original Project](#updates-from-the-original-project)
-3. [Screenshots](#screenshots)
-4. [Test Credentials](#test-credentials)
-5. [Success Criteria](#success-criteria)
-6. [Requirements](#requirements)
+3. [Demo Video](#demo-video)
+4. [Screenshots](#screenshots)
+5. [Test Credentials](#test-credentials)
+6. [Success Criteria](#success-criteria)
+7. [Requirements](#requirements)
     1. [Home Screen](#home-screen)
     2. [Login Screen](#login-screen)
     3. [Register Screen](#register-screen)
@@ -33,19 +34,19 @@ The application uses a single SQLite database to store users, restaurant informa
         1. [Admin Home Screen](#admin-home-screen)
         2. [Restaurant Management](#restaurant-management)
         3. [Food Dish Management](#food-dish-management)
-7. [Authentication](#authentication)
-8. [Database Integration](#database-integration)
-9. [Prerequisites](#prerequisites)
-10. [Installing the Project](#installing-the-project)
-11. [Running the Project](#running-the-project)
-12. [Database Setup](#database-setup)
-13. [Project Structure](#project-structure)
+8. [Authentication](#authentication)
+9. [Database Integration](#database-integration)
+10. [Prerequisites](#prerequisites)
+11. [Installing the Project](#installing-the-project)
+12. [Running the Project](#running-the-project)
+13. [Database Setup](#database-setup)
+14. [Project Structure](#project-structure)
     1. [Application Source Code](#application-source-code)
     2. [Resources](#resources)
     3. [Database Classes](#database-classes)
-14. [Database Schema](#database-schema)
-15. [Application Notes](#application-notes)
-16. [Final Notes](#final-notes)
+15. [Database Schema](#database-schema)
+16. [Application Notes](#application-notes)
+17. [Final Notes](#final-notes)
 
 ---
 
@@ -78,23 +79,33 @@ The application uses Java for its application logic, XML for its user interface 
 
 ## Updates from the Original Project
 
-The original 2024 project was mainly an administrator app. It could add, view, edit and delete restaurants, and add, view and clear food dishes. Customers could only type what they wanted into a form rather than choosing from a menu, and the admin and customer logins were hardcoded. The table below summarises what was added or changed in this version.
+The original 2024 project was mainly an administrator app. It could add, view, edit and delete restaurants, and add, view and clear food dishes. Customers could only type what they wanted into a form rather than choosing from a menu, and the admin and customer logins were hardcoded. The table below summarises what was added or changed in this current version.
 
-| Area | Original 2024 project                                                               | This version (2026) |
-|---|-------------------------------------------------------------------------------------|---|
-| Login | Hardcoded `admin` / `customer` username and password checks in `LoginScreen.java`   | Email and password login against a `Users` table, with email and password validation and an `ADMIN` / `CUSTOMER` role |
-| Password security | Plain-text passwords written in the code                                            | Salted PBKDF2-HMAC-SHA256 hashes, compared in constant time (`PasswordHasher.java`) |
-| Customer accounts | None                                                                                | Customer registration screen, plus `CustomerSession` to remember who is logged in |
-| Customer app | Order screen made of text boxes to type an order into, with no menu, cart or saving | Customer home screen, ordering screen with cart and order summary, order confirmation, and a past orders screen |
-| Orders | Not saved                                                                           | Saved to a `CustomerOrders` table; past orders show quantity, price and line total |
-| Database structure | Two separate database helpers (restaurants and food dishes), version 1              | One shared `AppDatabaseHelper` (version 12) with four tables, and a manager class for each table (users, restaurants, food dishes, orders) |
-| Sample data | None, records entered by hand                                                       | `DatabaseSeeder.java` inserts sample users, restaurants, dishes and past orders when the database is created |
-| Availability | Not supported                                                                       | Restaurants and dishes can be set active or inactive, and inactive ones are hidden from customers |
-| Images | None                                                                                | Restaurant logos and dish images (loaded with Glide), selected from the device by the admin |
+| Area | Original 2024 project                                                               | This Current Version (2026)                                                                                                                 |
+|---|-------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|
+| Login | Hardcoded `admin` / `customer` username and password checks in `LoginScreen.java`   | Email and password login against a `Users` table, with email and password validation and an `ADMIN` / `CUSTOMER` role                       |
+| Password security | Plain-text passwords written in the code                                            | Salted PBKDF2-HMAC-SHA256 hashes, compared in constant time (`PasswordHasher.java`)                                                         |
+| Customer accounts | None                                                                                | Customer registration screen, plus `CustomerSession` to remember who is logged in                                                           |
+| Customer app | Order screen made of text boxes to type an order into, with no menu, cart or saving | Customer home screen, ordering screen with cart and order summary, order confirmation, and a past orders screen                             |
+| Orders | Not saved                                                                           | Saved to a `CustomerOrders` table; past orders show quantity, price and line total                                                          |
+| Database structure | Two separate database helpers (restaurants and food dishes), version 1              | One shared `AppDatabaseHelper` (version 12) with four tables, and a manager class for each table (users, restaurants, food dishes, orders)  |
+| Sample data | None, records entered by hand                                                       | `DatabaseSeeder.java` inserts sample users, restaurants, dishes and past orders when the database is created                                |
+| Availability | Not supported                                                                       | Restaurants and dishes can be set active or inactive, and inactive ones are hidden from customers                                           |
+| Images | None                                                                                | Restaurant logos and dish images (loaded with Glide), selected from the device by the admin                                                 |
 | Admin food dishes | Add, view and clear all only (no way to edit or delete a single dish)               | Add, view, edit and delete a single dish (`AdminEditFoodDish`), plus clear all, with a dropdown of IDs and names to choose the dish to edit |
-| Food dish restaurant | Restaurant name typed into a text box                                               | Restaurant chosen from a dropdown of the existing restaurants (`No restaurant selected` must be changed before a dish can be added) |
-| Admin tables | Basic list                                                                          | Centred tables with `($)` units, balanced column widths and full-width layout |
-| Code layout | Screens named `AddRestaurant`, `ViewFoodDish`, `OrderScreen` and so on              | Renamed with `Admin` and `Customer` prefixes, with a description comment at the top of every file and commented variable declarations |
+| Food dish restaurant | Restaurant name typed into a text box                                               | Restaurant chosen from a dropdown of the existing restaurants (`No restaurant selected` must be changed before a dish can be added)         |
+| Admin tables | Basic list                                                                          | Centred tables with `($)` units, balanced column widths and full-width layout                                                               |
+| Code layout | Screens named `AddRestaurant`, `ViewFoodDish`, `OrderScreen` and so on              | Renamed with `Admin` and `Customer` prefixes, with a description comment at the top of every file and commented variable declarations       |
+
+---
+
+## Demo Video
+
+A captioned screen recording of MenuLog running on the emulator. It shows a customer registering, logging in and placing an order, then an administrator adding, editing and deleting restaurants and food/dishes, with each change appearing on the customer menu.
+
+[![MenuLog demo video](https://img.youtube.com/vi/tp-U1SB8UjU/hqdefault.jpg)](https://youtu.be/tp-U1SB8UjU)
+
+Watch on YouTube: [https://youtu.be/tp-U1SB8UjU](https://youtu.be/tp-U1SB8UjU)
 
 ---
 
